@@ -30,9 +30,10 @@ const mapRowToProduct = (row: DbProductRow): Product => ({
 const readLocalProducts = (): Product[] => {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? (JSON.parse(saved) as Product[]) : INITIAL_PRODUCTS;
+    if (saved) return JSON.parse(saved) as Product[];
+    return isSupabaseConfigured ? [] : INITIAL_PRODUCTS;
   } catch {
-    return INITIAL_PRODUCTS;
+    return isSupabaseConfigured ? [] : INITIAL_PRODUCTS;
   }
 };
 
@@ -83,21 +84,8 @@ export function useProductsSync() {
         return;
       }
 
-      if (data && data.length > 0) {
+      if (data) {
         setProducts((data as DbProductRow[]).map(mapRowToProduct));
-      } else {
-        // Semeia sabores iniciais na primeira execução
-        const seedRows = INITIAL_PRODUCTS.map((p, idx) => ({
-          id: p.id,
-          name: p.name,
-          category: p.category,
-          price: p.price,
-          stock: p.stock,
-          emoji: p.emoji,
-          theme: p.theme,
-          sort_order: idx + 1,
-        }));
-        await client.from('products').upsert(seedRows);
       }
 
       setSyncStatus('synced');

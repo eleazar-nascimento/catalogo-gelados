@@ -84,3 +84,6 @@ on public.sales for all
 to anon, authenticated
 using (true)
 with check (true);
+
+-- Atualiza o cache da API (PostgREST) imediatamente
+notify pgrst, 'reload schema';

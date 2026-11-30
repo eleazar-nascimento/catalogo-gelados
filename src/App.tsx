@@ -697,7 +697,25 @@ export default function App() {
               ? Array.from({ length: 4 }).map((_, idx) => (
                   <SellerCardSkeleton key={`seller-skeleton-${idx}`} />
                 ))
-              : filteredProducts.map((product, index) => {
+              : filteredProducts.length === 0 ? (
+                <div className="md:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-8 border-2 border-dashed border-slate-300 dark:border-slate-700 text-center">
+                  <p className="text-4xl mb-3">🍦</p>
+                  <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                    Nenhum sabor cadastrado ainda
+                  </h2>
+                  <p className="text-base text-slate-600 dark:text-slate-400 mt-1 mb-5">
+                    Toque no botão abaixo para adicionar os sabores reais da Dulka Chup-Chup.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={openCreateModal}
+                    className="min-h-[56px] inline-flex items-center justify-center gap-2 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white active:scale-95 text-white dark:text-slate-950 font-bold text-lg px-6 py-3.5 rounded-2xl shadow-sm transition-all touch-manipulation"
+                  >
+                    <Plus className="w-6 h-6" />
+                    Cadastrar primeiro sabor
+                  </button>
+                </div>
+              ) : filteredProducts.map((product, index) => {
               const flavorTheme = FLAVOR_THEMES[product.theme] || FLAVOR_THEMES.sky;
               const isOut = product.stock === 0;
               const isLow = product.stock > 0 && product.stock <= 5;
@@ -923,7 +941,17 @@ export default function App() {
               ? Array.from({ length: 6 }).map((_, idx) => (
                   <ClientCardSkeleton key={`client-skeleton-${idx}`} />
                 ))
-              : clientSortedProducts.map((product, index) => {
+              : clientSortedProducts.length === 0 ? (
+                <div className="sm:col-span-2 lg:col-span-3 bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 text-center">
+                  <p className="text-4xl mb-2">❄️</p>
+                  <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                    Nenhum sabor disponível nesta categoria
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1">
+                    Em breve a {OWNER_NAME} atualiza o freezer com novos sabores!
+                  </p>
+                </div>
+              ) : clientSortedProducts.map((product, index) => {
               const flavorTheme = FLAVOR_THEMES[product.theme] || FLAVOR_THEMES.sky;
               const isOut = product.stock === 0;
               const isLastUnits = product.stock > 0 && product.stock <= 5;
