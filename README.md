@@ -65,7 +65,7 @@ src/
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, Lucide React
 - **Estado & Dados:** TanStack React Query, Zustand
 - **Backend / BaaS:** Supabase (PostgreSQL, Realtime, Auth, Storage, RLS)
-- **Qualidade & Testes:** Biome (lint + formatação), Vitest, TypeScript (`tsc -b`), GitHub Actions CI
+- **Qualidade & Testes:** Biome (lint + formatação), Vitest (unitários), Playwright (E2E), TypeScript (`tsc -b`), GitHub Actions CI
 - **Deploy:** Vercel (SPA rewrites via `vercel.json`)
 
 ---
@@ -89,6 +89,8 @@ npm run dev
 npm run dev          # Servidor de desenvolvimento Vite
 npm run test         # Executa os testes unitários com Vitest
 npm run test:watch   # Executa Vitest em modo watch
+npm run test:e2e     # Executa os testes End-to-End com Playwright (Chromium)
+npm run test:e2e:ui  # Abre a interface interativa do Playwright
 npm run lint         # Executa o linter com Biome
 npm run format       # Formata o projeto com Biome
 npm run format:check # Verifica formatação (usado no CI)
@@ -109,4 +111,4 @@ npm run build        # Checagem de tipos (tsc -b) + build de produção
 - [x] Arquitetura em camadas (`domain`, `use-cases`, `infra`, `store`, `hooks`, `views`)
 - [x] TanStack React Query + Zustand + Supabase Auth com RLS
 - [x] Testes unitários de regras de domínio e store com **Vitest**
-- [ ] Testes End-to-End (E2E) com **Playwright** cobrindo fluxo completo de compra e baixa de estoque
+- [x] Testes End-to-End (E2E) com **Playwright** integrados à pipeline de CI (GitHub Actions)

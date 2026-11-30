@@ -6,7 +6,14 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!!**/dist", "!!**/public", "!!**/package-lock.json"]
+    "includes": [
+      "**",
+      "!!**/dist",
+      "!!**/public",
+      "!!**/package-lock.json",
+      "!!**/playwright-report",
+      "!!**/test-results"
+    ]
   },
   "formatter": {
     "enabled": true,
