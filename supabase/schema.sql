@@ -8,6 +8,7 @@ create table if not exists public.products (
   theme text not null default 'sky',
   description text not null default '',
   featured boolean not null default false,
+  image_url text not null default '',
   sort_order integer not null default 0,
   updated_at timestamptz not null default now()
 );
@@ -113,6 +114,32 @@ on public.store_settings for all
 to anon, authenticated
 using (true)
 with check (true);
+
+-- ============================================================================
+-- STORAGE DE FOTOS DOS PRODUTOS (bucket público com limite seguro de 5 MB/arquivo)
+-- ============================================================================
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'product-images',
+  'product-images',
+  true,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp', 'image/heic']
+)
+on conflict (id) do update
+set public = true,
+    file_size_limit = 5242880;
+
+create policy "Leitura publica das fotos de produtos"
+on storage.objects for select
+to anon, authenticated
+using (bucket_id = 'product-images');
+
+create policy "Upload e gerenciamento de fotos do balcao"
+on storage.objects for all
+to anon, authenticated
+using (bucket_id = 'product-images')
+with check (bucket_id = 'product-images');
 
 -- Atualiza o cache da API (PostgREST) imediatamente
 notify pgrst, 'reload schema';

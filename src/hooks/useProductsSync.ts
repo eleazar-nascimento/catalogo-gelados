@@ -15,6 +15,7 @@ interface DbProductRow {
   theme: Product['theme'];
   description?: string | null;
   featured?: boolean | null;
+  image_url?: string | null;
   sort_order?: number;
 }
 
@@ -31,6 +32,7 @@ const mapRowToProduct = (row: DbProductRow): Product => ({
   theme: row.theme,
   description: row.description ?? '',
   featured: Boolean(row.featured),
+  imageUrl: row.image_url ?? '',
   sortOrder: row.sort_order ?? 0,
 });
 
@@ -208,6 +210,7 @@ export function useProductsSync() {
       ...baseRow,
       description: product.description ?? '',
       featured: Boolean(product.featured),
+      image_url: product.imageUrl ?? '',
     });
 
     if (error && error.message?.includes('column')) {

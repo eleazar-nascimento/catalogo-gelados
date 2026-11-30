@@ -3,12 +3,14 @@ import {
   AlertCircle,
   AlertTriangle,
   BarChart3,
+  Camera,
   Check,
   Cloud,
   CloudOff,
   Copy,
   Edit3,
   ImageDown,
+  Loader2,
   LogOut,
   Megaphone,
   Minus,
@@ -50,6 +52,7 @@ import { useProductsSync } from './hooks/useProductsSync';
 import { useSalesSync } from './hooks/useSalesSync';
 import { useStoreSettings } from './hooks/useStoreSettings';
 import { useTheme } from './hooks/useTheme';
+import { deleteProductImage, uploadProductImage } from './lib/imageUpload';
 import type {
   CheckoutInfo,
   DeliveryMethod,
@@ -84,6 +87,7 @@ interface ProductFormState {
   theme: FlavorThemeKey;
   description: string;
   featured: boolean;
+  imageUrl: string;
 }
 
 const EMPTY_FORM: ProductFormState = {
@@ -95,6 +99,7 @@ const EMPTY_FORM: ProductFormState = {
   theme: 'rose',
   description: '',
   featured: false,
+  imageUrl: '',
 };
 
 const EMPTY_CHECKOUT: CheckoutInfo = {
@@ -163,6 +168,8 @@ export default function App() {
   const [activeIconGroup, setActiveIconGroup] = useState<IconGroup['id']>('combos');
   const [hasManualIcon, setHasManualIcon] = useState(false);
   const [hasManualTheme, setHasManualTheme] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
@@ -302,6 +309,7 @@ export default function App() {
     setActiveIconGroup('combos');
     setHasManualIcon(false);
     setHasManualTheme(false);
+    setUploadError(null);
     setIsFormModalOpen(true);
   };
 
@@ -316,11 +324,33 @@ export default function App() {
       theme: product.theme,
       description: product.description ?? '',
       featured: Boolean(product.featured),
+      imageUrl: product.imageUrl ?? '',
     });
     setActiveIconGroup(isMultiIcon(product.emoji) ? 'combos' : 'fruits');
     setHasManualIcon(true);
     setHasManualTheme(true);
+    setUploadError(null);
     setIsFormModalOpen(true);
+  };
+
+  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setUploadError(null);
+    setIsUploadingImage(true);
+    try {
+      const key = editingProduct?.id || productForm.name || 'sabor';
+      const url = await uploadProductImage(file, key);
+      setProductForm((prev) => ({ ...prev, imageUrl: url }));
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : 'Não foi possível enviar a foto.'
+      );
+    } finally {
+      setIsUploadingImage(false);
+    }
   };
 
   const handleLogout = () => {
@@ -358,6 +388,9 @@ export default function App() {
     const snapshot = [...products];
 
     if (editingProduct) {
+      if (editingProduct.imageUrl && editingProduct.imageUrl !== productForm.imageUrl) {
+        void deleteProductImage(editingProduct.imageUrl);
+      }
       const updated: Product = {
         ...editingProduct,
         name: productForm.name.trim(),
@@ -368,6 +401,7 @@ export default function App() {
         theme: productForm.theme,
         description: finalDescription,
         featured: productForm.featured,
+        imageUrl: productForm.imageUrl,
       };
       setProducts((prev) =>
         prev.map((item) => (item.id === updated.id ? updated : item))
@@ -385,6 +419,7 @@ export default function App() {
         theme: productForm.theme,
         description: finalDescription,
         featured: productForm.featured,
+        imageUrl: productForm.imageUrl,
         sortOrder: 0,
       };
       setProducts((prev) => [created, ...prev]);
@@ -403,6 +438,9 @@ export default function App() {
 
     setProducts((prev) => prev.filter((p) => p.id !== target.id));
     void deleteProductRemote(target.id);
+    if (target.imageUrl) {
+      void deleteProductImage(target.imageUrl);
+    }
     setProductToDelete(null);
     showUndoToast(`Item removido: ${target.name}`, snapshot);
   };
@@ -972,19 +1010,30 @@ export default function App() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3.5 min-w-0">
-                          <div
-                            className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 shadow-inner leading-none transition-transform duration-200 ${
-                              isMultiIcon(product.emoji)
-                                ? 'text-2xl tracking-tighter'
-                                : 'text-4xl'
-                            } ${
-                              isOut
-                                ? 'bg-slate-300 dark:bg-slate-800 grayscale'
-                                : flavorTheme.iconBg
-                            }`}
-                          >
-                            {product.emoji}
-                          </div>
+                          {product.imageUrl ? (
+                            <img
+                              src={product.imageUrl}
+                              alt={product.name}
+                              loading="lazy"
+                              className={`w-16 h-16 rounded-2xl object-cover shrink-0 shadow-inner border border-slate-200/80 dark:border-slate-700 ${
+                                isOut ? 'grayscale opacity-75' : ''
+                              }`}
+                            />
+                          ) : (
+                            <div
+                              className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 shadow-inner leading-none transition-transform duration-200 ${
+                                isMultiIcon(product.emoji)
+                                  ? 'text-2xl tracking-tighter'
+                                  : 'text-4xl'
+                              } ${
+                                isOut
+                                  ? 'bg-slate-300 dark:bg-slate-800 grayscale'
+                                  : flavorTheme.iconBg
+                              }`}
+                            >
+                              {product.emoji}
+                            </div>
+                          )}
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap mb-1">
                               <span
@@ -1299,44 +1348,79 @@ export default function App() {
                     }`}
                   >
                     <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div
-                          className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 leading-none ${
-                            isMultiIcon(product.emoji)
-                              ? 'text-xl tracking-tighter'
-                              : 'text-3xl'
-                          } ${
-                            isOut
-                              ? 'bg-slate-200 dark:bg-slate-800 grayscale'
-                              : flavorTheme.iconBg
-                          }`}
-                        >
-                          {product.emoji}
+                      {product.imageUrl ? (
+                        <div className="relative -mx-2 -mt-2 mb-3 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800">
+                          <img
+                            src={product.imageUrl}
+                            alt={product.name}
+                            loading="lazy"
+                            className={`w-full h-44 object-cover ${
+                              isOut ? 'grayscale opacity-75' : ''
+                            }`}
+                          />
+                          <div className="absolute top-2.5 right-2.5 flex flex-col items-end gap-1">
+                            {isOut ? (
+                              <span className="bg-slate-900/85 text-white text-xs font-extrabold uppercase px-3 py-1.5 rounded-full backdrop-blur-xs">
+                                Acabou
+                              </span>
+                            ) : isLastUnits ? (
+                              <span className="bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-full shadow flex items-center gap-1">
+                                <AlertCircle className="w-3.5 h-3.5" />
+                                Restam {product.stock} un.!
+                              </span>
+                            ) : (
+                              <span className="bg-emerald-600/95 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow backdrop-blur-xs">
+                                Restam {product.stock} un.
+                              </span>
+                            )}
+                            {product.featured && !isOut && (
+                              <span className="inline-flex items-center gap-1 bg-amber-400 text-slate-950 text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full shadow">
+                                <Star className="w-3 h-3 fill-current" />
+                                Destaque
+                              </span>
+                            )}
+                          </div>
                         </div>
+                      ) : (
+                        <div className="flex items-start justify-between gap-2">
+                          <div
+                            className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 leading-none ${
+                              isMultiIcon(product.emoji)
+                                ? 'text-xl tracking-tighter'
+                                : 'text-3xl'
+                            } ${
+                              isOut
+                                ? 'bg-slate-200 dark:bg-slate-800 grayscale'
+                                : flavorTheme.iconBg
+                            }`}
+                          >
+                            {product.emoji}
+                          </div>
 
-                        <div className="flex flex-col items-end gap-1">
-                          {isOut ? (
-                            <span className="bg-slate-300 dark:bg-slate-800 text-slate-700 dark:text-slate-400 text-xs font-extrabold uppercase px-3 py-1.5 rounded-full">
-                              Acabou
-                            </span>
-                          ) : isLastUnits ? (
-                            <span className="bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 text-xs font-extrabold px-3 py-1.5 rounded-full flex items-center gap-1">
-                              <AlertCircle className="w-3.5 h-3.5" />
-                              Restam {product.stock} un.!
-                            </span>
-                          ) : (
-                            <span className="bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80 text-xs font-bold px-3 py-1.5 rounded-full">
-                              Restam {product.stock} un.
-                            </span>
-                          )}
-                          {product.featured && !isOut && (
-                            <span className="inline-flex items-center gap-1 bg-amber-400 text-slate-950 text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full">
-                              <Star className="w-3 h-3 fill-current" />
-                              Destaque
-                            </span>
-                          )}
+                          <div className="flex flex-col items-end gap-1">
+                            {isOut ? (
+                              <span className="bg-slate-300 dark:bg-slate-800 text-slate-700 dark:text-slate-400 text-xs font-extrabold uppercase px-3 py-1.5 rounded-full">
+                                Acabou
+                              </span>
+                            ) : isLastUnits ? (
+                              <span className="bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 text-xs font-extrabold px-3 py-1.5 rounded-full flex items-center gap-1">
+                                <AlertCircle className="w-3.5 h-3.5" />
+                                Restam {product.stock} un.!
+                              </span>
+                            ) : (
+                              <span className="bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80 text-xs font-bold px-3 py-1.5 rounded-full">
+                                Restam {product.stock} un.
+                              </span>
+                            )}
+                            {product.featured && !isOut && (
+                              <span className="inline-flex items-center gap-1 bg-amber-400 text-slate-950 text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full">
+                                <Star className="w-3 h-3 fill-current" />
+                                Destaque
+                              </span>
+                            )}
+                          </div>
                         </div>
-                      </div>
+                      )}
 
                       <div className="mt-4">
                         <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
@@ -1690,6 +1774,83 @@ export default function App() {
             </div>
 
             <div className="min-w-0">
+              <label className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+                Foto do Sabor (opcional)
+              </label>
+              <div className="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-3.5">
+                {productForm.imageUrl ? (
+                  <div className="flex items-center gap-3.5">
+                    <img
+                      src={productForm.imageUrl}
+                      alt="Prévia da foto do sabor"
+                      className="w-20 h-20 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                    />
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <label className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all touch-manipulation">
+                        {isUploadingImage ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            Otimizando...
+                          </>
+                        ) : (
+                          <>
+                            <Camera className="w-4 h-4" />
+                            Trocar foto
+                          </>
+                        )}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={isUploadingImage}
+                          onChange={(e) => void handleImageFileChange(e)}
+                          className="sr-only"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setProductForm((prev) => ({ ...prev, imageUrl: '' }))
+                        }
+                        className="w-full py-1.5 rounded-xl text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                      >
+                        Remover foto (usar apenas ícone)
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <label className="w-full min-h-[56px] px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 hover:border-[#4BBBC2] text-slate-800 dark:text-slate-100 font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 cursor-pointer active:scale-95 transition-all touch-manipulation">
+                    {isUploadingImage ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin text-[#4BBBC2]" />
+                        Otimizando e enviando foto...
+                      </>
+                    ) : (
+                      <>
+                        <Camera className="w-5 h-5 text-[#4BBBC2]" />
+                        Tirar ou escolher foto
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={isUploadingImage}
+                      onChange={(e) => void handleImageFileChange(e)}
+                      className="sr-only"
+                    />
+                  </label>
+                )}
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2 text-center">
+                  A foto é comprimida automaticamente (~50 KB) para carregar rápido e economizar espaço.
+                </p>
+                {uploadError && (
+                  <p className="text-xs font-bold text-red-600 dark:text-red-400 mt-1.5 text-center">
+                    {uploadError}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="min-w-0">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <label className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200">
                   Ícone do Sabor
@@ -1904,7 +2065,15 @@ export default function App() {
                   className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/80 p-3 rounded-2xl border border-slate-200 dark:border-slate-700"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-2xl shrink-0">{item.emoji}</span>
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        className="w-11 h-11 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-slate-700"
+                      />
+                    ) : (
+                      <span className="text-2xl shrink-0">{item.emoji}</span>
+                    )}
                     <div className="min-w-0">
                       <p className="font-bold text-slate-900 dark:text-white truncate">
                         {item.name}

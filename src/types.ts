@@ -19,6 +19,7 @@ export interface Product {
   theme: FlavorThemeKey;
   description?: string;
   featured?: boolean;
+  imageUrl?: string;
   sortOrder?: number;
 }
 
