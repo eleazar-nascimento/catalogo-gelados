@@ -46,28 +46,46 @@ export const isMultiIcon = (emoji: string): boolean => {
 };
 
 export function suggestIconAndTheme(
-  flavorName: string
+  flavorName: string,
 ): { emoji: string; theme: FlavorThemeKey } | null {
   const text = normalizeText(flavorName);
   if (text.trim().length < 3) return null;
 
   if (text.includes('floresta negra')) return { emoji: '🍒🍫', theme: 'stone' };
-  if (text.includes('prestigio') || (text.includes('coco') && text.includes('choc')))
+  if (
+    text.includes('prestigio') ||
+    (text.includes('coco') && text.includes('choc'))
+  )
     return { emoji: '🥥🍫', theme: 'stone' };
-  if (text.includes('sensacao') || (text.includes('morango') && text.includes('choc')))
+  if (
+    text.includes('sensacao') ||
+    (text.includes('morango') && text.includes('choc'))
+  )
     return { emoji: '🍓🍫', theme: 'rose' };
-  if (text.includes('morango') && (text.includes('ninho') || text.includes('leite')))
+  if (
+    text.includes('morango') &&
+    (text.includes('ninho') || text.includes('leite'))
+  )
     return { emoji: '🍓🥛', theme: 'rose' };
   if (
     (text.includes('ninho') || text.includes('leite')) &&
-    (text.includes('nutella') || text.includes('avela') || text.includes('choc'))
+    (text.includes('nutella') ||
+      text.includes('avela') ||
+      text.includes('choc'))
   )
     return { emoji: '🥛🍫', theme: 'stone' };
-  if (text.includes('cookie') || text.includes('oreo') || text.includes('negresco'))
+  if (
+    text.includes('cookie') ||
+    text.includes('oreo') ||
+    text.includes('negresco')
+  )
     return { emoji: '🍪🥛', theme: 'stone' };
   if (text.includes('menta') && text.includes('choc'))
     return { emoji: '🌿🍫', theme: 'emerald' };
-  if (text.includes('banana') && (text.includes('choc') || text.includes('nutella')))
+  if (
+    text.includes('banana') &&
+    (text.includes('choc') || text.includes('nutella'))
+  )
     return { emoji: '🍌🍫', theme: 'amber' };
   if (text.includes('mousse') && text.includes('limao'))
     return { emoji: '🍋🥛', theme: 'emerald' };
@@ -76,7 +94,11 @@ export function suggestIconAndTheme(
 
   if (text.includes('morango') || text.includes('framboesa'))
     return { emoji: '🍓', theme: 'rose' };
-  if (text.includes('laranja') || text.includes('tangerina') || text.includes('mexerica'))
+  if (
+    text.includes('laranja') ||
+    text.includes('tangerina') ||
+    text.includes('mexerica')
+  )
     return { emoji: '🍊', theme: 'amber' };
   if (text.includes('coco')) return { emoji: '🥥', theme: 'sky' };
   if (text.includes('limao')) return { emoji: '🍋', theme: 'emerald' };
@@ -94,13 +116,25 @@ export function suggestIconAndTheme(
   if (text.includes('maca')) return { emoji: '🍏', theme: 'emerald' };
   if (text.includes('pacoca') || text.includes('amendoim'))
     return { emoji: '🥜', theme: 'amber' };
-  if (text.includes('doce de leite') || text.includes('caramelo') || text.includes('pudim'))
+  if (
+    text.includes('doce de leite') ||
+    text.includes('caramelo') ||
+    text.includes('pudim')
+  )
     return { emoji: '🍯', theme: 'amber' };
-  if (text.includes('cafe') || text.includes('capuccino') || text.includes('cappuccino'))
+  if (
+    text.includes('cafe') ||
+    text.includes('capuccino') ||
+    text.includes('cappuccino')
+  )
     return { emoji: '☕', theme: 'stone' };
   if (text.includes('menta') || text.includes('pistache'))
     return { emoji: '🌿', theme: 'emerald' };
-  if (text.includes('napolitano') || text.includes('tutti') || text.includes('chiclete'))
+  if (
+    text.includes('napolitano') ||
+    text.includes('tutti') ||
+    text.includes('chiclete')
+  )
     return { emoji: '🍨', theme: 'pink' };
   if (text.includes('flocos')) return { emoji: '🍧', theme: 'sky' };
   if (
@@ -110,7 +144,11 @@ export function suggestIconAndTheme(
     text.includes('cacau')
   )
     return { emoji: '🍫', theme: 'stone' };
-  if (text.includes('ninho') || text.includes('leite') || text.includes('creme'))
+  if (
+    text.includes('ninho') ||
+    text.includes('leite') ||
+    text.includes('creme')
+  )
     return { emoji: '🥛', theme: 'sky' };
 
   return null;
@@ -119,7 +157,7 @@ export function suggestIconAndTheme(
 export function filterSellerProducts(
   products: Product[],
   category: FilterCategory,
-  onlyLowStock: boolean
+  onlyLowStock: boolean,
 ): Product[] {
   return products.filter((p) => {
     const matchesCat = category === 'Todos' || p.category === category;
@@ -132,7 +170,7 @@ export function filterAndSortClientProducts(
   products: Product[],
   category: FilterCategory,
   onlyAvailable: boolean,
-  searchQuery: string
+  searchQuery: string,
 ): Product[] {
   const query = normalizeText(searchQuery.trim());
 
@@ -141,7 +179,9 @@ export function filterAndSortClientProducts(
       if (category !== 'Todos' && p.category !== category) return false;
       if (onlyAvailable && p.stock === 0) return false;
       if (!query) return true;
-      const haystack = normalizeText(`${p.name} ${p.description ?? ''} ${p.category}`);
+      const haystack = normalizeText(
+        `${p.name} ${p.description ?? ''} ${p.category}`,
+      );
       return haystack.includes(query);
     })
     .sort((a, b) => {
@@ -155,7 +195,7 @@ export function filterAndSortClientProducts(
 
 export function buildCartItems(
   cart: Record<string, number>,
-  products: Product[]
+  products: Product[],
 ): CartItem[] {
   return Object.entries(cart)
     .map(([id, qty]) => {
@@ -190,14 +230,16 @@ export function buildSellerWhatsAppMessage(params: {
     return msg;
   }
 
-  (Object.entries(grouped) as [ProductCategory, Product[]][]).forEach(([cat, items]) => {
-    msg += `*${cat.toUpperCase()}*\n`;
-    items.forEach((item) => {
-      const star = item.featured ? '⭐ ' : '';
-      msg += `${item.emoji} ${star}${item.name} — *${formatBRL(item.price)}* _(restam ${item.stock} un.)_\n`;
-    });
-    msg += `\n`;
-  });
+  (Object.entries(grouped) as [ProductCategory, Product[]][]).forEach(
+    ([cat, items]) => {
+      msg += `*${cat.toUpperCase()}*\n`;
+      items.forEach((item) => {
+        const star = item.featured ? '⭐ ' : '';
+        msg += `${item.emoji} ${star}${item.name} — *${formatBRL(item.price)}* _(restam ${item.stock} un.)_\n`;
+      });
+      msg += `\n`;
+    },
+  );
 
   if (promoBanner) {
     msg += `📢 ${promoBanner}\n\n`;
@@ -212,7 +254,10 @@ export function buildClientOrderWhatsAppMessage(params: {
   storeName: string;
 }): string {
   const { items, checkout, storeName } = params;
-  const totalPrice = items.reduce((acc, item) => acc + item.price * item.qty, 0);
+  const totalPrice = items.reduce(
+    (acc, item) => acc + item.price * item.qty,
+    0,
+  );
 
   const paymentLabels: Record<PaymentMethod, string> = {
     pix: 'Pix',
@@ -245,12 +290,17 @@ export function buildClientOrderWhatsAppMessage(params: {
   return msg;
 }
 
-export function calculateMonthlySalesStats(monthlySales: SaleRecord[]): MonthlySalesStats {
+export function calculateMonthlySalesStats(
+  monthlySales: SaleRecord[],
+): MonthlySalesStats {
   let totalUnits = 0;
   let totalRevenue = 0;
 
   const byFlavor = new Map<string, FlavorRankingItem>();
-  const byCategory: Record<ProductCategory, { units: number; revenue: number }> = {
+  const byCategory: Record<
+    ProductCategory,
+    { units: number; revenue: number }
+  > = {
     'Chup-Chup': { units: 0, revenue: 0 },
     Picolé: { units: 0, revenue: 0 },
     Sorvete: { units: 0, revenue: 0 },
@@ -284,7 +334,9 @@ export function calculateMonthlySalesStats(monthlySales: SaleRecord[]): MonthlyS
     }
   }
 
-  const ranking = Array.from(byFlavor.values()).sort((a, b) => b.units - a.units);
+  const ranking = Array.from(byFlavor.values()).sort(
+    (a, b) => b.units - a.units,
+  );
   return {
     totalUnits,
     totalRevenue,

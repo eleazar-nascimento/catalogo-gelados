@@ -15,7 +15,10 @@ const STORE_NAME =
   (import.meta.env.VITE_STORE_NAME as string | undefined) || 'Dulka Chup-Chup';
 const OWNER_NAME = 'Dona Dulcineia';
 const WHATSAPP_PHONE =
-  (import.meta.env.VITE_WHATSAPP_PHONE as string | undefined)?.replace(/\D/g, '') || '';
+  (import.meta.env.VITE_WHATSAPP_PHONE as string | undefined)?.replace(
+    /\D/g,
+    '',
+  ) || '';
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();

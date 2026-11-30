@@ -49,9 +49,13 @@ export function SellerProductCard({
           ) : (
             <div
               className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 shadow-inner leading-none transition-transform duration-200 ${
-                isMultiIcon(product.emoji) ? 'text-2xl tracking-tighter' : 'text-4xl'
+                isMultiIcon(product.emoji)
+                  ? 'text-2xl tracking-tighter'
+                  : 'text-4xl'
               } ${
-                isOut ? 'bg-slate-300 dark:bg-slate-800 grayscale' : flavorTheme.iconBg
+                isOut
+                  ? 'bg-slate-300 dark:bg-slate-800 grayscale'
+                  : flavorTheme.iconBg
               }`}
             >
               {product.emoji}

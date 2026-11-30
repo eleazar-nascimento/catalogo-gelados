@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
 import type { ReactNode } from 'react';
+import { useEffect } from 'react';
 import { cn } from '../../lib/utils';
 
 interface ModalProps {
@@ -38,25 +38,28 @@ export function Modal({
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
       className={cn(
-        'fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex justify-center animate-fade-in',
+        'fixed inset-0 z-50 flex justify-center animate-fade-in',
         variant === 'sheet'
           ? 'items-end sm:items-center p-0 sm:p-4'
-          : 'items-center p-4'
+          : 'items-center p-4',
       )}
     >
+      <button
+        type="button"
+        aria-label="Fechar modal"
+        onClick={onClose}
+        className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs cursor-default"
+      />
       <div
+        role="dialog"
+        aria-modal="true"
         className={cn(
-          'w-full',
+          'relative z-10 w-full',
           maxWidthClass,
           variant === 'sheet'
             ? 'animate-sheet-in sm:animate-modal-in'
-            : 'animate-modal-in'
+            : 'animate-modal-in',
         )}
       >
         {children}

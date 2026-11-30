@@ -46,7 +46,11 @@ export function WhatsAppPreviewModal({ pixKey }: WhatsAppPreviewModalProps) {
   };
 
   return (
-    <Modal open={whatsappModal.open} onClose={closeWhatsAppModal} maxWidthClass="max-w-lg">
+    <Modal
+      open={whatsappModal.open}
+      onClose={closeWhatsAppModal}
+      maxWidthClass="max-w-lg"
+    >
       <div className="bg-white dark:bg-slate-900 rounded-3xl w-full p-6 shadow-2xl border-2 border-slate-200 dark:border-slate-800">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">

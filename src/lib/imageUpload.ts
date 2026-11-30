@@ -21,7 +21,7 @@ const loadFileAsImage = (file: File): Promise<HTMLImageElement> =>
 const canvasToBlob = (
   canvas: HTMLCanvasElement,
   mimeType: string,
-  quality: number
+  quality: number,
 ): Promise<Blob | null> =>
   new Promise((resolve) => {
     canvas.toBlob((blob) => resolve(blob), mimeType, quality);
@@ -30,7 +30,7 @@ const canvasToBlob = (
 async function compressImage(
   file: File,
   maxDimension = 640,
-  quality = 0.8
+  quality = 0.8,
 ): Promise<{ blob: Blob; contentType: string; ext: string; dataUrl: string }> {
   const img = await loadFileAsImage(file);
 
@@ -61,7 +61,7 @@ async function compressImage(
   let ext = 'webp';
   let blob = await canvasToBlob(canvas, contentType, quality);
 
-  if (!blob || blob.type !== 'image/webp') {
+  if (blob?.type !== 'image/webp') {
     contentType = 'image/jpeg';
     ext = 'jpg';
     blob = await canvasToBlob(canvas, contentType, quality);
@@ -77,7 +77,7 @@ async function compressImage(
 
 export async function uploadProductImage(
   file: File,
-  productKey: string
+  productKey: string,
 ): Promise<string> {
   const { blob, contentType, ext, dataUrl } = await compressImage(file);
 

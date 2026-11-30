@@ -8,7 +8,10 @@ interface PasswordGateProps {
   defaultEmail: string;
   theme: ThemeMode;
   onToggleTheme: () => void;
-  onSignIn: (email: string, password: string) => Promise<{ error: string | null }>;
+  onSignIn: (
+    email: string,
+    password: string,
+  ) => Promise<{ error: string | null }>;
   onBackToCatalog: () => void;
 }
 
@@ -71,7 +74,10 @@ export function PasswordGate({
             : 'Área da Dona Dulcineia. Digite a senha para liberar a edição.'}
         </p>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="mt-6 space-y-4 text-left">
+        <form
+          onSubmit={(e) => void handleSubmit(e)}
+          className="mt-6 space-y-4 text-left"
+        >
           {authMode === 'supabase' && (
             <div>
               <label
@@ -84,7 +90,6 @@ export function PasswordGate({
                 id="seller-email"
                 type="email"
                 autoComplete="email"
-                autoFocus={!defaultEmail}
                 required
                 placeholder="ex: dulka@email.com"
                 value={email}
@@ -109,7 +114,6 @@ export function PasswordGate({
                 id="seller-password"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
-                autoFocus={authMode === 'local' || Boolean(defaultEmail)}
                 required
                 placeholder="Digite sua senha"
                 value={password}

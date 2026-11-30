@@ -1,13 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect } from 'react';
 import type { StoreSettings } from '../domain/entities/catalog';
+import type { DbSettingsRow } from '../infra/supabase/settingsRepository';
 import {
   DEFAULT_STORE_SETTINGS,
   mapRowToSettings,
   readLocalSettings,
   saveLocalSettings,
 } from '../infra/supabase/settingsRepository';
-import type { DbSettingsRow } from '../infra/supabase/settingsRepository';
 import { supabase } from '../lib/supabase';
 import { storeSettingsUseCases } from '../use-cases/settings/storeSettingsUseCases';
 
@@ -35,12 +35,18 @@ export function useStoreSettingsQuery() {
         { event: '*', schema: 'public', table: 'store_settings' },
         (payload) => {
           if (!active) return;
-          if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+          if (
+            payload.eventType === 'INSERT' ||
+            payload.eventType === 'UPDATE'
+          ) {
             const incoming = mapRowToSettings(payload.new as DbSettingsRow);
             saveLocalSettings(incoming);
-            queryClient.setQueryData<StoreSettings>(STORE_SETTINGS_QUERY_KEY, incoming);
+            queryClient.setQueryData<StoreSettings>(
+              STORE_SETTINGS_QUERY_KEY,
+              incoming,
+            );
           }
-        }
+        },
       )
       .subscribe();
 
@@ -62,7 +68,7 @@ export function useStoreSettingsQuery() {
         console.error('Erro ao salvar configurações:', err);
       });
     },
-    [queryClient]
+    [queryClient],
   );
 
   return {

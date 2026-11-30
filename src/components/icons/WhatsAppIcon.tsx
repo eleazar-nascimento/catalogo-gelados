@@ -1,6 +1,9 @@
 import type { SVGProps } from 'react';
 
-export function WhatsAppIcon({ className = 'w-6 h-6', ...props }: SVGProps<SVGSVGElement>) {
+export function WhatsAppIcon({
+  className = 'w-6 h-6',
+  ...props
+}: SVGProps<SVGSVGElement>) {
   return (
     <svg
       viewBox="0 0 24 24"

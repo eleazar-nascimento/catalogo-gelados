@@ -88,7 +88,10 @@ export const useCartStore = create<CartAndUiState>((set) => ({
   setSellerTab: (sellerTab) => set({ sellerTab }),
   setOnlyLowStockSeller: (onlyLowStockSeller) => set({ onlyLowStockSeller }),
 
-  openWhatsAppModal: (modal) => set({ whatsappModal: { ...modal, open: true } }),
+  openWhatsAppModal: (modal) =>
+    set({ whatsappModal: { ...modal, open: true } }),
   closeWhatsAppModal: () =>
-    set((state) => ({ whatsappModal: { ...state.whatsappModal, open: false } })),
+    set((state) => ({
+      whatsappModal: { ...state.whatsappModal, open: false },
+    })),
 }));

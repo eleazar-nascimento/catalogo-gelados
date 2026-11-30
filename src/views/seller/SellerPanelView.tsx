@@ -56,7 +56,10 @@ interface SellerPanelViewProps {
   onUpdateSettings: (patch: Partial<StoreSettings>) => void;
   onQueueStockDelta: (id: string, delta: number) => void;
   onSetExactStockRemote: (id: string, stock: number) => Promise<void>;
-  onSaveProductRemote: (product: Product, previousImageUrl?: string) => Promise<void>;
+  onSaveProductRemote: (
+    product: Product,
+    previousImageUrl?: string,
+  ) => Promise<void>;
   onDeleteProductRemote: (product: Product) => Promise<void>;
   onRestoreSnapshotRemote: (snapshot: Product[]) => Promise<void>;
   onRecordSale: (product: Product, quantity: number) => string;
@@ -104,7 +107,8 @@ export function SellerPanelView({
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [editingStockProduct, setEditingStockProduct] = useState<Product | null>(null);
+  const [editingStockProduct, setEditingStockProduct] =
+    useState<Product | null>(null);
   const [customStockInput, setCustomStockInput] = useState('');
 
   const [formModalState, setFormModalState] = useState<{
@@ -136,7 +140,7 @@ export function SellerPanelView({
   const showUndoToast = (
     message: string,
     previousProducts: Product[],
-    saleIdToUndo?: string
+    saleIdToUndo?: string,
   ) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ message, previousProducts, saleIdToUndo });
@@ -171,11 +175,14 @@ export function SellerPanelView({
     const snapshot = [...products];
 
     setProducts((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, stock: newStock } : item))
+      prev.map((item) =>
+        item.id === id ? { ...item, stock: newStock } : item,
+      ),
     );
     onQueueStockDelta(id, actualDelta);
 
-    const saleId = actualDelta < 0 ? onRecordSale(target, Math.abs(actualDelta)) : undefined;
+    const saleId =
+      actualDelta < 0 ? onRecordSale(target, Math.abs(actualDelta)) : undefined;
     const actionText =
       actualDelta < 0
         ? `Baixa salva: ${actualDelta} ${target.name}`
@@ -201,28 +208,37 @@ export function SellerPanelView({
 
     setProducts((prev) =>
       prev.map((item) =>
-        item.id === editingStockProduct.id ? { ...item, stock: finalStock } : item
-      )
+        item.id === editingStockProduct.id
+          ? { ...item, stock: finalStock }
+          : item,
+      ),
     );
     pulseProductCounter(editingStockProduct.id);
     void onSetExactStockRemote(editingStockProduct.id, finalStock);
 
-    const saleId = diff > 0 ? onRecordSale(editingStockProduct, diff) : undefined;
+    const saleId =
+      diff > 0 ? onRecordSale(editingStockProduct, diff) : undefined;
     showUndoToast(
       `Estoque ajustado: ${editingStockProduct.name} agora tem ${finalStock}`,
       snapshot,
-      saleId
+      saleId,
     );
     setEditingStockProduct(null);
   };
 
-  const handleSaveForm = (form: ProductFormState, editingProduct: Product | null) => {
+  const handleSaveForm = (
+    form: ProductFormState,
+    editingProduct: Product | null,
+  ) => {
     const snapshot = [...products];
-    const nextProduct = productUseCases.buildProductFromForm(form, editingProduct);
+    const nextProduct = productUseCases.buildProductFromForm(
+      form,
+      editingProduct,
+    );
 
     if (editingProduct) {
       setProducts((prev) =>
-        prev.map((item) => (item.id === nextProduct.id ? nextProduct : item))
+        prev.map((item) => (item.id === nextProduct.id ? nextProduct : item)),
       );
       void onSaveProductRemote(nextProduct, editingProduct.imageUrl);
       showUndoToast(`Sabor atualizado: ${nextProduct.name}`, snapshot);
@@ -268,7 +284,7 @@ export function SellerPanelView({
         products,
         storeName,
         ownerName,
-        `${window.location.origin}/`
+        `${window.location.origin}/`,
       );
       const link = document.createElement('a');
       link.download = `cardapio-dulka-${new Date().toISOString().slice(0, 10)}.png`;
@@ -286,11 +302,14 @@ export function SellerPanelView({
 
   const visibleProducts = useMemo(
     () => filterSellerProducts(products, selectedCategory, onlyLowStockSeller),
-    [products, selectedCategory, onlyLowStockSeller]
+    [products, selectedCategory, onlyLowStockSeller],
   );
 
   return (
-    <main key="seller-view" className="max-w-4xl mx-auto px-4 pt-5 animate-fade-in">
+    <main
+      key="seller-view"
+      className="max-w-4xl mx-auto px-4 pt-5 animate-fade-in"
+    >
       <header className="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border-2 border-slate-200 dark:border-slate-800 mb-5 transition-colors duration-200">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-3.5 min-w-0">
@@ -390,13 +409,16 @@ export function SellerPanelView({
                   : 'Loja Fechada — Pedidos pausados'}
               </p>
               <p className="text-xs opacity-80">
-                Toque aqui para {settings.isOpen ? 'fechar' : 'abrir'} o catálogo
+                Toque aqui para {settings.isOpen ? 'fechar' : 'abrir'} o
+                catálogo
               </p>
             </div>
           </div>
           <span
             className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold ${
-              settings.isOpen ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'
+              settings.isOpen
+                ? 'bg-emerald-600 text-white'
+                : 'bg-red-600 text-white'
             }`}
           >
             <Power className="w-4 h-4" />
@@ -528,16 +550,20 @@ export function SellerPanelView({
       ) : (
         <section
           aria-busy={isLoading}
-          aria-label={isLoading ? 'Carregando estoque' : 'Lista de sabores no freezer'}
+          aria-label={
+            isLoading ? 'Carregando estoque' : 'Lista de sabores no freezer'
+          }
           className="grid grid-cols-1 md:grid-cols-2 gap-5"
         >
           {isLoading ? (
-            Array.from({ length: 4 }).map((_, idx) => (
-              <SellerCardSkeleton key={`seller-skeleton-${idx}`} />
+            ['s1', 's2', 's3', 's4'].map((id) => (
+              <SellerCardSkeleton key={id} />
             ))
           ) : visibleProducts.length === 0 ? (
             <div className="md:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-8 border-2 border-dashed border-slate-300 dark:border-slate-700 text-center">
-              <p className="text-4xl mb-3">{onlyLowStockSeller ? '🎉' : '🍦'}</p>
+              <p className="text-4xl mb-3">
+                {onlyLowStockSeller ? '🎉' : '🍦'}
+              </p>
               <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
                 {onlyLowStockSeller
                   ? 'Tudo abastecido por aqui!'
@@ -653,7 +679,6 @@ export function SellerPanelView({
               type="number"
               inputMode="numeric"
               min="0"
-              autoFocus
               value={customStockInput}
               onChange={(e) => setCustomStockInput(e.target.value)}
               className="w-full text-center text-5xl font-black py-5 rounded-2xl border-4 border-slate-300 dark:border-slate-700 focus:border-emerald-600 focus:outline-none bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors"
@@ -683,7 +708,9 @@ export function SellerPanelView({
           key={formModalState.key}
           open={formModalState.open}
           editingProduct={formModalState.product}
-          onClose={() => setFormModalState((prev) => ({ ...prev, open: false }))}
+          onClose={() =>
+            setFormModalState((prev) => ({ ...prev, open: false }))
+          }
           onSave={handleSaveForm}
         />
       )}

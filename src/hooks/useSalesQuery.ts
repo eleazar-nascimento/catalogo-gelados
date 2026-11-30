@@ -1,7 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import type { Product, SaleRecord } from '../domain/entities/catalog';
-import { readLocalSales, saveLocalSales } from '../infra/supabase/salesRepository';
+import {
+  readLocalSales,
+  saveLocalSales,
+} from '../infra/supabase/salesRepository';
 import { salesUseCases } from '../use-cases/sales/salesUseCases';
 
 export const SALES_QUERY_KEY = ['sales'] as const;
@@ -40,7 +43,7 @@ export function useSalesQuery(canReadRemote: boolean) {
 
       return sale.id;
     },
-    [queryClient]
+    [queryClient],
   );
 
   const removeSale = useCallback(
@@ -55,7 +58,7 @@ export function useSalesQuery(canReadRemote: boolean) {
         console.error('Erro ao remover venda:', err);
       });
     },
-    [queryClient]
+    [queryClient],
   );
 
   return {

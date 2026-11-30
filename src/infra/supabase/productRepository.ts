@@ -86,7 +86,10 @@ export const productRepository = {
 
   async setExactStock(id: string, stock: number): Promise<void> {
     if (!supabase) return;
-    const { error } = await supabase.from('products').update({ stock }).eq('id', id);
+    const { error } = await supabase
+      .from('products')
+      .update({ stock })
+      .eq('id', id);
     if (error) throw error;
   },
 
@@ -110,7 +113,7 @@ export const productRepository = {
       image_url: product.imageUrl ?? '',
     });
 
-    if (error && error.message?.includes('column')) {
+    if (error?.message?.includes('column')) {
       const fallback = await supabase.from('products').upsert(baseRow);
       if (fallback.error) throw fallback.error;
       return;

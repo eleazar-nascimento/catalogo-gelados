@@ -1,12 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Product } from '../domain/entities/catalog';
+import type { DbProductRow } from '../infra/supabase/productRepository';
 import {
   mapRowToProduct,
   readLocalProducts,
   saveLocalProducts,
 } from '../infra/supabase/productRepository';
-import type { DbProductRow } from '../infra/supabase/productRepository';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { productUseCases } from '../use-cases/products/productUseCases';
 
@@ -14,12 +14,14 @@ export const PRODUCTS_QUERY_KEY = ['products'] as const;
 
 export function useProductsQuery() {
   const queryClient = useQueryClient();
-  const [syncStatus, setSyncStatus] = useState<'local' | 'syncing' | 'synced' | 'error'>(
-    isSupabaseConfigured ? 'syncing' : 'local'
-  );
+  const [syncStatus, setSyncStatus] = useState<
+    'local' | 'syncing' | 'synced' | 'error'
+  >(isSupabaseConfigured ? 'syncing' : 'local');
 
   const pendingDeltasRef = useRef<Record<string, number>>({});
-  const debounceTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const debounceTimersRef = useRef<
+    Record<string, ReturnType<typeof setTimeout>>
+  >({});
 
   const query = useQuery<Product[]>({
     queryKey: PRODUCTS_QUERY_KEY,
@@ -47,7 +49,7 @@ export function useProductsQuery() {
         return next;
       });
     },
-    [queryClient]
+    [queryClient],
   );
 
   // Realtime do Supabase alimentando diretamente o cache do React Query
@@ -65,20 +67,27 @@ export function useProductsQuery() {
         (payload) => {
           if (!active) return;
 
-          if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+          if (
+            payload.eventType === 'INSERT' ||
+            payload.eventType === 'UPDATE'
+          ) {
             const incoming = mapRowToProduct(payload.new as DbProductRow);
             updateCache((prev) => {
               const exists = prev.some((item) => item.id === incoming.id);
               if (!exists) return [incoming, ...prev];
-              return prev.map((item) => (item.id === incoming.id ? incoming : item));
+              return prev.map((item) =>
+                item.id === incoming.id ? incoming : item,
+              );
             });
           } else if (payload.eventType === 'DELETE') {
             const deletedId = (payload.old as { id?: string }).id;
             if (deletedId) {
-              updateCache((prev) => prev.filter((item) => item.id !== deletedId));
+              updateCache((prev) =>
+                prev.filter((item) => item.id !== deletedId),
+              );
             }
           }
-        }
+        },
       )
       .subscribe();
 
@@ -110,7 +119,8 @@ export function useProductsQuery() {
   const queueStockDelta = useCallback(
     (id: string, delta: number) => {
       if (!isSupabaseConfigured || delta === 0) return;
-      pendingDeltasRef.current[id] = (pendingDeltasRef.current[id] ?? 0) + delta;
+      pendingDeltasRef.current[id] =
+        (pendingDeltasRef.current[id] ?? 0) + delta;
 
       if (debounceTimersRef.current[id]) {
         clearTimeout(debounceTimersRef.current[id]);
@@ -121,7 +131,7 @@ export function useProductsQuery() {
         void flushDelta(id);
       }, 450);
     },
-    [flushDelta]
+    [flushDelta],
   );
 
   const setExactStockRemote = useCallback(async (id: string, stock: number) => {
@@ -152,7 +162,7 @@ export function useProductsQuery() {
         setSyncStatus('error');
       }
     },
-    []
+    [],
   );
 
   const deleteProductRemote = useCallback(async (product: Product) => {

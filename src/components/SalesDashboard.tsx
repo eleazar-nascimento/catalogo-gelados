@@ -9,12 +9,12 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { PRODUCT_CATEGORIES } from '../constants/catalog';
+import type { SaleRecord } from '../domain/entities/catalog';
 import {
   calculateMonthlySalesStats,
   formatBRL,
   isMultiIcon,
 } from '../domain/rules/catalogRules';
-import type { SaleRecord } from '../domain/entities/catalog';
 
 interface SalesDashboardProps {
   sales: SaleRecord[];
@@ -75,7 +75,7 @@ export function SalesDashboard({ sales }: SalesDashboardProps) {
 
   const stats = useMemo(
     () => calculateMonthlySalesStats(monthlySales),
-    [monthlySales]
+    [monthlySales],
   );
 
   const maxFlavorUnits = stats.topFlavor?.units || 1;
@@ -158,7 +158,9 @@ export function SalesDashboard({ sales }: SalesDashboardProps) {
           </p>
           <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1.5">
             {monthlySales.length}{' '}
-            {monthlySales.length === 1 ? 'baixa registrada' : 'baixas registradas'}
+            {monthlySales.length === 1
+              ? 'baixa registrada'
+              : 'baixas registradas'}
           </p>
         </div>
 
@@ -190,7 +192,8 @@ export function SalesDashboard({ sales }: SalesDashboardProps) {
                   {stats.topFlavor.name}
                 </p>
                 <p className="text-sm font-bold text-amber-800 dark:text-amber-300 mt-0.5">
-                  {stats.topFlavor.units} un. ({formatBRL(stats.topFlavor.revenue)})
+                  {stats.topFlavor.units} un. (
+                  {formatBRL(stats.topFlavor.revenue)})
                 </p>
               </div>
             </div>
@@ -226,9 +229,15 @@ export function SalesDashboard({ sales }: SalesDashboardProps) {
 
             <div className="space-y-3.5">
               {stats.ranking.map((item, idx) => {
-                const pct = Math.max(8, Math.round((item.units / maxFlavorUnits) * 100));
+                const pct = Math.max(
+                  8,
+                  Math.round((item.units / maxFlavorUnits) * 100),
+                );
                 return (
-                  <div key={`${item.productId}-${item.name}`} className="space-y-1.5">
+                  <div
+                    key={`${item.productId}-${item.name}`}
+                    className="space-y-1.5"
+                  >
                     <div className="flex items-center justify-between gap-2 text-sm sm:text-base">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span
@@ -293,7 +302,9 @@ export function SalesDashboard({ sales }: SalesDashboardProps) {
                   return (
                     <div key={cat}>
                       <div className="flex items-center justify-between text-sm font-bold mb-1">
-                        <span className="text-slate-700 dark:text-slate-200">{cat}</span>
+                        <span className="text-slate-700 dark:text-slate-200">
+                          {cat}
+                        </span>
                         <span className="text-slate-900 dark:text-white">
                           {data.units} un. ({pct}%)
                         </span>

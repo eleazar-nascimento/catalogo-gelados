@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
+import { useCallback, useEffect, useState } from 'react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 const LOCAL_UNLOCK_KEY = 'gelados_balcao_unlocked_v1';
@@ -26,7 +26,9 @@ const translateAuthError = (message: string): string => {
 };
 
 export function useSellerAuth() {
-  const authMode: 'supabase' | 'local' = isSupabaseConfigured ? 'supabase' : 'local';
+  const authMode: 'supabase' | 'local' = isSupabaseConfigured
+    ? 'supabase'
+    : 'local';
 
   const [user, setUser] = useState<User | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(isSupabaseConfigured);
@@ -58,11 +60,13 @@ export function useSellerAuth() {
       setIsAuthLoading(false);
     });
 
-    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
-      if (!active) return;
-      setUser(session?.user ?? null);
-      setIsAuthLoading(false);
-    });
+    const { data: listener } = client.auth.onAuthStateChange(
+      (_event, session) => {
+        if (!active) return;
+        setUser(session?.user ?? null);
+        setIsAuthLoading(false);
+      },
+    );
 
     return () => {
       active = false;
@@ -71,7 +75,10 @@ export function useSellerAuth() {
   }, []);
 
   const signIn = useCallback(
-    async (email: string, password: string): Promise<{ error: string | null }> => {
+    async (
+      email: string,
+      password: string,
+    ): Promise<{ error: string | null }> => {
       if (!supabase) {
         if (password === FALLBACK_LOCAL_PASSWORD) {
           try {
@@ -103,7 +110,7 @@ export function useSellerAuth() {
       setSavedEmail(trimmedEmail);
       return { error: null };
     },
-    []
+    [],
   );
 
   const signOut = useCallback(async () => {
@@ -120,7 +127,8 @@ export function useSellerAuth() {
     setLocalUnlocked(false);
   }, []);
 
-  const isAuthenticated = authMode === 'supabase' ? Boolean(user) : localUnlocked;
+  const isAuthenticated =
+    authMode === 'supabase' ? Boolean(user) : localUnlocked;
 
   return {
     authMode,

@@ -6,13 +6,15 @@ import { deleteProductImage } from '../../lib/imageUpload';
 export const productUseCases = {
   listProducts: () => productRepository.fetchAll(),
 
-  adjustStock: (id: string, delta: number) => productRepository.adjustStock(id, delta),
+  adjustStock: (id: string, delta: number) =>
+    productRepository.adjustStock(id, delta),
 
-  setExactStock: (id: string, stock: number) => productRepository.setExactStock(id, stock),
+  setExactStock: (id: string, stock: number) =>
+    productRepository.setExactStock(id, stock),
 
   buildProductFromForm(
     form: ProductFormState,
-    editingProduct: Product | null
+    editingProduct: Product | null,
   ): Product {
     const parsedPrice = parseBRLInput(form.price);
     const parsedStock = Math.max(0, Number.parseInt(form.stock, 10) || 0);
@@ -49,7 +51,10 @@ export const productUseCases = {
     };
   },
 
-  async saveProduct(product: Product, previousImageUrl?: string): Promise<void> {
+  async saveProduct(
+    product: Product,
+    previousImageUrl?: string,
+  ): Promise<void> {
     if (previousImageUrl && previousImageUrl !== product.imageUrl) {
       void deleteProductImage(previousImageUrl);
     }
@@ -63,5 +68,6 @@ export const productUseCases = {
     }
   },
 
-  restoreSnapshot: (snapshot: Product[]) => productRepository.restoreSnapshot(snapshot),
+  restoreSnapshot: (snapshot: Product[]) =>
+    productRepository.restoreSnapshot(snapshot),
 };

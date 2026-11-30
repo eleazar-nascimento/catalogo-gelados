@@ -99,7 +99,8 @@ export function QrCodeModal({
         </div>
 
         <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
-          Imprima e cole no freezer, portão ou sacolinha para os clientes verem o estoque ao vivo!
+          Imprima e cole no freezer, portão ou sacolinha para os clientes verem
+          o estoque ao vivo!
         </p>
 
         <div className="bg-white p-4 rounded-2xl border-2 border-[#4BBBC2]/40 inline-block shadow-inner">

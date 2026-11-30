@@ -71,9 +71,13 @@ export function ClientProductCard({
           <div className="flex items-start justify-between gap-2">
             <div
               className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 leading-none ${
-                isMultiIcon(product.emoji) ? 'text-xl tracking-tighter' : 'text-3xl'
+                isMultiIcon(product.emoji)
+                  ? 'text-xl tracking-tighter'
+                  : 'text-3xl'
               } ${
-                isOut ? 'bg-slate-200 dark:bg-slate-800 grayscale' : flavorTheme.iconBg
+                isOut
+                  ? 'bg-slate-200 dark:bg-slate-800 grayscale'
+                  : flavorTheme.iconBg
               }`}
             >
               {product.emoji}

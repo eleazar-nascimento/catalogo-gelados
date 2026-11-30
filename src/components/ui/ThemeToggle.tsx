@@ -28,7 +28,7 @@ export function ThemeToggle({
         variant === 'glass'
           ? 'bg-white/20 hover:bg-white/30 text-white border border-white/25 backdrop-blur-xs'
           : 'border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300',
-        className
+        className,
       )}
     >
       {isDark ? (

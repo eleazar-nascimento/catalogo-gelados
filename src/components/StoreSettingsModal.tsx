@@ -24,7 +24,8 @@ export function StoreSettingsModal({
     e.preventDefault();
     onSave({
       closedMessage:
-        closedMessage.trim() || 'No momento estamos fechados. Voltamos em breve!',
+        closedMessage.trim() ||
+        'No momento estamos fechados. Voltamos em breve!',
       pixKey: pixKey.trim(),
       promoBanner: promoBanner.trim(),
     });
@@ -32,7 +33,12 @@ export function StoreSettingsModal({
   };
 
   return (
-    <Modal open={open} onClose={onClose} variant="sheet" maxWidthClass="max-w-lg">
+    <Modal
+      open={open}
+      onClose={onClose}
+      variant="sheet"
+      maxWidthClass="max-w-lg"
+    >
       <form
         onSubmit={handleSubmit}
         className="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl w-full max-h-[90dvh] flex flex-col shadow-2xl border-t-2 sm:border-2 border-slate-200 dark:border-slate-800 overflow-hidden"
@@ -54,10 +60,14 @@ export function StoreSettingsModal({
 
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-6 py-4 space-y-4">
           <div>
-            <label className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+            <label
+              htmlFor="settings-pix-key"
+              className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5"
+            >
               Chave Pix (opcional)
             </label>
             <input
+              id="settings-pix-key"
               type="text"
               placeholder="Ex: 27996327611 ou e-mail/CPF"
               value={pixKey}
@@ -65,15 +75,20 @@ export function StoreSettingsModal({
               className="w-full text-base p-3.5 rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:border-[#4BBBC2] focus:outline-none"
             />
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Quando preenchida, aparece com botão &quot;Copiar Pix&quot; no carrinho do cliente.
+              Quando preenchida, aparece com botão &quot;Copiar Pix&quot; no
+              carrinho do cliente.
             </p>
           </div>
 
           <div>
-            <label className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+            <label
+              htmlFor="settings-promo-banner"
+              className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5"
+            >
               Aviso / Promoção do Dia (opcional)
             </label>
             <input
+              id="settings-promo-banner"
               type="text"
               placeholder="Ex: Promoção: leve 5 Chup-Chups por R$ 22! Aceitamos encomendas para festas."
               value={promoBanner}
@@ -86,10 +101,14 @@ export function StoreSettingsModal({
           </div>
 
           <div>
-            <label className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+            <label
+              htmlFor="settings-closed-message"
+              className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5"
+            >
               Mensagem quando a loja estiver fechada
             </label>
             <input
+              id="settings-closed-message"
               type="text"
               value={closedMessage}
               onChange={(e) => setClosedMessage(e.target.value)}

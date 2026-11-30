@@ -89,6 +89,6 @@
   .animate-sheet-in,
   .animate-card-in,
   .animate-bounce-in {
-    animation: none !important;
+    animation: none;
   }
 }

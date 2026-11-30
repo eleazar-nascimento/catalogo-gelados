@@ -1,18 +1,21 @@
 import { Camera, Loader2, Star, X } from 'lucide-react';
 import { useState } from 'react';
 import { Modal } from '../../components/ui/Modal';
+import type { IconGroup } from '../../constants/catalog';
 import {
   FLAVOR_THEMES,
   ICON_GROUPS,
   PRODUCT_CATEGORIES,
 } from '../../constants/catalog';
-import type { IconGroup } from '../../constants/catalog';
 import type {
   FlavorThemeKey,
   Product,
   ProductFormState,
 } from '../../domain/entities/catalog';
-import { isMultiIcon, suggestIconAndTheme } from '../../domain/rules/catalogRules';
+import {
+  isMultiIcon,
+  suggestIconAndTheme,
+} from '../../domain/rules/catalogRules';
 import { uploadProductImage } from '../../lib/imageUpload';
 
 const EMPTY_FORM: ProductFormState = {
@@ -56,10 +59,10 @@ export function ProductFormModal({
   onSave,
 }: ProductFormModalProps) {
   const [form, setForm] = useState<ProductFormState>(() =>
-    buildInitialForm(editingProduct)
+    buildInitialForm(editingProduct),
   );
   const [activeIconGroup, setActiveIconGroup] = useState<IconGroup['id']>(() =>
-    editingProduct && !isMultiIcon(editingProduct.emoji) ? 'fruits' : 'combos'
+    editingProduct && !isMultiIcon(editingProduct.emoji) ? 'fruits' : 'combos',
   );
   const [hasManualIcon, setHasManualIcon] = useState(Boolean(editingProduct));
   const [hasManualTheme, setHasManualTheme] = useState(Boolean(editingProduct));
@@ -80,7 +83,9 @@ export function ProductFormModal({
     });
   };
 
-  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
@@ -93,7 +98,7 @@ export function ProductFormModal({
       setForm((prev) => ({ ...prev, imageUrl: url }));
     } catch (err) {
       setUploadError(
-        err instanceof Error ? err.message : 'Não foi possível enviar a foto.'
+        err instanceof Error ? err.message : 'Não foi possível enviar a foto.',
       );
     } finally {
       setIsUploadingImage(false);
@@ -107,7 +112,12 @@ export function ProductFormModal({
   };
 
   return (
-    <Modal open={open} onClose={onClose} variant="sheet" maxWidthClass="max-w-lg">
+    <Modal
+      open={open}
+      onClose={onClose}
+      variant="sheet"
+      maxWidthClass="max-w-lg"
+    >
       <form
         onSubmit={handleSubmit}
         className="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl w-full max-h-[92dvh] flex flex-col shadow-2xl border-t-2 sm:border-2 border-slate-200 dark:border-slate-800 overflow-hidden"
@@ -128,10 +138,14 @@ export function ProductFormModal({
 
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-6 py-4 space-y-4">
           <div className="min-w-0">
-            <label className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+            <label
+              htmlFor="product-form-name"
+              className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5"
+            >
               Nome do Sabor
             </label>
             <input
+              id="product-form-name"
               type="text"
               required
               placeholder="Ex: Morango com Ninho, Floresta Negra..."
@@ -141,28 +155,37 @@ export function ProductFormModal({
             />
             {!editingProduct && (
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                O ícone e a cor são sugeridos conforme o nome, mas você pode trocar abaixo.
+                O ícone e a cor são sugeridos conforme o nome, mas você pode
+                trocar abaixo.
               </p>
             )}
           </div>
 
           <div className="min-w-0">
-            <label className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+            <label
+              htmlFor="product-form-description"
+              className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5"
+            >
               Descrição curta / Aviso (opcional)
             </label>
             <input
+              id="product-form-description"
               type="text"
               maxLength={90}
               placeholder="Ex: Cremoso com Nutella original • Contém leite"
               value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, description: e.target.value })
+              }
               className="w-full text-sm sm:text-base p-3.5 rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-slate-900 dark:focus:border-[#4BBBC2] focus:outline-none transition-colors"
             />
           </div>
 
           <button
             type="button"
-            onClick={() => setForm((prev) => ({ ...prev, featured: !prev.featured }))}
+            onClick={() =>
+              setForm((prev) => ({ ...prev, featured: !prev.featured }))
+            }
             className={`w-full p-3.5 rounded-2xl border-2 flex items-center justify-between gap-3 transition-all active:scale-[0.99] touch-manipulation ${
               form.featured
                 ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-400 text-amber-950 dark:text-amber-200'
@@ -172,7 +195,9 @@ export function ProductFormModal({
             <div className="flex items-center gap-2.5 text-left">
               <Star
                 className={`w-5 h-5 shrink-0 ${
-                  form.featured ? 'text-amber-500 fill-amber-400' : 'text-slate-400'
+                  form.featured
+                    ? 'text-amber-500 fill-amber-400'
+                    : 'text-slate-400'
                 }`}
               />
               <div>
@@ -196,9 +221,9 @@ export function ProductFormModal({
           </button>
 
           <div className="min-w-0">
-            <label className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+            <p className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5">
               Tipo (Categoria)
-            </label>
+            </p>
             <div className="grid grid-cols-3 gap-2">
               {PRODUCT_CATEGORIES.map((cat) => (
                 <button
@@ -219,10 +244,14 @@ export function ProductFormModal({
 
           <div className="grid grid-cols-2 gap-3 min-w-0">
             <div className="min-w-0">
-              <label className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+              <label
+                htmlFor="product-form-price"
+                className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5"
+              >
                 Preço (R$)
               </label>
               <input
+                id="product-form-price"
                 type="text"
                 inputMode="decimal"
                 required
@@ -232,10 +261,14 @@ export function ProductFormModal({
               />
             </div>
             <div className="min-w-0">
-              <label className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+              <label
+                htmlFor="product-form-stock"
+                className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5"
+              >
                 Quantidade
               </label>
               <input
+                id="product-form-stock"
                 type="number"
                 inputMode="numeric"
                 min="0"
@@ -248,9 +281,9 @@ export function ProductFormModal({
           </div>
 
           <div className="min-w-0">
-            <label className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+            <p className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5">
               Foto do Sabor (opcional)
-            </label>
+            </p>
             <div className="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-3.5">
               {form.imageUrl ? (
                 <div className="flex items-center gap-3.5">
@@ -282,7 +315,9 @@ export function ProductFormModal({
                     </label>
                     <button
                       type="button"
-                      onClick={() => setForm((prev) => ({ ...prev, imageUrl: '' }))}
+                      onClick={() =>
+                        setForm((prev) => ({ ...prev, imageUrl: '' }))
+                      }
                       className="w-full py-1.5 rounded-xl text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
                     >
                       Remover foto (usar apenas ícone)
@@ -312,7 +347,8 @@ export function ProductFormModal({
                 </label>
               )}
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2 text-center">
-                A foto é comprimida automaticamente (~50 KB) para carregar rápido e economizar espaço.
+                A foto é comprimida automaticamente (~50 KB) para carregar
+                rápido e economizar espaço.
               </p>
               {uploadError && (
                 <p className="text-xs font-bold text-red-600 dark:text-red-400 mt-1.5 text-center">
@@ -324,16 +360,18 @@ export function ProductFormModal({
 
           <div className="min-w-0">
             <div className="flex items-center justify-between gap-2 mb-2">
-              <label className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200">
+              <p className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200">
                 Ícone do Sabor
-              </label>
+              </p>
               <div className="flex items-center gap-2 shrink-0">
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                   Prévia:
                 </span>
                 <span
                   className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center border border-slate-200 dark:border-slate-700 leading-none transition-all ${
-                    isMultiIcon(form.emoji) ? 'text-lg tracking-tighter' : 'text-2xl'
+                    isMultiIcon(form.emoji)
+                      ? 'text-lg tracking-tighter'
+                      : 'text-2xl'
                   } ${FLAVOR_THEMES[form.theme].iconBg}`}
                 >
                   {form.emoji || '🍦'}
@@ -365,37 +403,39 @@ export function ProductFormModal({
                   : 'grid grid-cols-5 sm:grid-cols-7 gap-2 mt-1'
               }
             >
-              {ICON_GROUPS.find((g) => g.id === activeIconGroup)?.items.map((opt) => (
-                <button
-                  type="button"
-                  key={opt.emoji}
-                  title={opt.label}
-                  onClick={() => {
-                    setHasManualIcon(true);
-                    setForm({ ...form, emoji: opt.emoji });
-                  }}
-                  className={`min-w-0 h-12 px-2 rounded-xl border-2 flex items-center justify-center gap-1.5 transition-all active:scale-95 touch-manipulation ${
-                    form.emoji === opt.emoji
-                      ? 'border-slate-900 dark:border-white bg-slate-200 dark:bg-slate-700'
-                      : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-700'
-                  }`}
-                >
-                  <span
-                    className={`shrink-0 leading-none ${
-                      isMultiIcon(opt.emoji)
-                        ? 'text-base sm:text-lg tracking-tighter'
-                        : 'text-2xl'
+              {ICON_GROUPS.find((g) => g.id === activeIconGroup)?.items.map(
+                (opt) => (
+                  <button
+                    type="button"
+                    key={opt.emoji}
+                    title={opt.label}
+                    onClick={() => {
+                      setHasManualIcon(true);
+                      setForm({ ...form, emoji: opt.emoji });
+                    }}
+                    className={`min-w-0 h-12 px-2 rounded-xl border-2 flex items-center justify-center gap-1.5 transition-all active:scale-95 touch-manipulation ${
+                      form.emoji === opt.emoji
+                        ? 'border-slate-900 dark:border-white bg-slate-200 dark:bg-slate-700'
+                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-700'
                     }`}
                   >
-                    {opt.emoji}
-                  </span>
-                  {activeIconGroup === 'combos' && (
-                    <span className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">
-                      {opt.label}
+                    <span
+                      className={`shrink-0 leading-none ${
+                        isMultiIcon(opt.emoji)
+                          ? 'text-base sm:text-lg tracking-tighter'
+                          : 'text-2xl'
+                      }`}
+                    >
+                      {opt.emoji}
                     </span>
-                  )}
-                </button>
-              ))}
+                    {activeIconGroup === 'combos' && (
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">
+                        {opt.label}
+                      </span>
+                    )}
+                  </button>
+                ),
+              )}
             </div>
 
             <div className="mt-3">
@@ -414,9 +454,9 @@ export function ProductFormModal({
           </div>
 
           <div className="min-w-0">
-            <label className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+            <p className="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mb-1.5">
               Cor do Cartão
-            </label>
+            </p>
             <div className="flex flex-wrap gap-2">
               {(
                 Object.entries(FLAVOR_THEMES) as [

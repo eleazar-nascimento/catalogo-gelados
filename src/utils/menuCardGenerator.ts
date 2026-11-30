@@ -16,7 +16,7 @@ const drawRoundedRect = (
   y: number,
   w: number,
   h: number,
-  r: number
+  r: number,
 ) => {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -31,7 +31,7 @@ export async function generateStatusMenuImage(
   products: Product[],
   storeName: string,
   ownerName: string,
-  catalogUrl: string
+  catalogUrl: string,
 ): Promise<string> {
   const width = 1080;
   const height = 1920;
@@ -105,7 +105,11 @@ export async function generateStatusMenuImage(
     ctx.fillStyle = '#64748B';
     ctx.font = '700 40px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Em breve novos sabores fresquinhos!', width / 2, cardY + cardH / 2);
+    ctx.fillText(
+      'Em breve novos sabores fresquinhos!',
+      width / 2,
+      cardY + cardH / 2,
+    );
   } else {
     const grouped: Partial<Record<ProductCategory, Product[]>> = {};
     available.forEach((p) => {
@@ -180,7 +184,7 @@ export async function generateStatusMenuImage(
       ctx.fillText(
         `+ ${hiddenCount} ${hiddenCount === 1 ? 'outro sabor' : 'outros sabores'} no catálogo online!`,
         width / 2,
-        cardY + cardH - 36
+        cardY + cardH - 36,
       );
     }
   }

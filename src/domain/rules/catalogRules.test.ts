@@ -81,15 +81,30 @@ describe('catalogRules', () => {
   });
 
   it('ordena destaques disponíveis primeiro e esgotados por último no catálogo', () => {
-    const sorted = filterAndSortClientProducts(SAMPLE_PRODUCTS, 'Todos', false, '');
+    const sorted = filterAndSortClientProducts(
+      SAMPLE_PRODUCTS,
+      'Todos',
+      false,
+      '',
+    );
     expect(sorted.map((p) => p.id)).toEqual(['2', '1', '3']);
   });
 
   it('filtra catálogo por busca sem acento e por disponibilidade', () => {
-    const bySearch = filterAndSortClientProducts(SAMPLE_PRODUCTS, 'Todos', false, 'limao');
+    const bySearch = filterAndSortClientProducts(
+      SAMPLE_PRODUCTS,
+      'Todos',
+      false,
+      'limao',
+    );
     expect(bySearch.map((p) => p.id)).toEqual(['3']);
 
-    const onlyAvailable = filterAndSortClientProducts(SAMPLE_PRODUCTS, 'Todos', true, '');
+    const onlyAvailable = filterAndSortClientProducts(
+      SAMPLE_PRODUCTS,
+      'Todos',
+      true,
+      '',
+    );
     expect(onlyAvailable.map((p) => p.id)).toEqual(['2', '1']);
   });
 

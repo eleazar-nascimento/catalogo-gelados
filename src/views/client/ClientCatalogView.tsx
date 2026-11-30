@@ -43,7 +43,9 @@ export function ClientCatalogView({
   const clientSearch = useCartStore((s) => s.clientSearch);
   const setClientSearch = useCartStore((s) => s.setClientSearch);
   const onlyAvailableClient = useCartStore((s) => s.onlyAvailableClient);
-  const toggleOnlyAvailableClient = useCartStore((s) => s.toggleOnlyAvailableClient);
+  const toggleOnlyAvailableClient = useCartStore(
+    (s) => s.toggleOnlyAvailableClient,
+  );
 
   const visibleProducts = useMemo(
     () =>
@@ -51,17 +53,26 @@ export function ClientCatalogView({
         products,
         selectedCategory,
         onlyAvailableClient,
-        clientSearch
+        clientSearch,
       ),
-    [products, selectedCategory, onlyAvailableClient, clientSearch]
+    [products, selectedCategory, onlyAvailableClient, clientSearch],
   );
 
-  const cartItems = useMemo(() => buildCartItems(cart, products), [cart, products]);
+  const cartItems = useMemo(
+    () => buildCartItems(cart, products),
+    [cart, products],
+  );
   const totalCartCount = cartItems.reduce((acc, item) => acc + item.qty, 0);
-  const totalCartPrice = cartItems.reduce((acc, item) => acc + item.price * item.qty, 0);
+  const totalCartPrice = cartItems.reduce(
+    (acc, item) => acc + item.price * item.qty,
+    0,
+  );
 
   return (
-    <main key="client-view" className="max-w-4xl mx-auto px-4 pt-5 animate-fade-in">
+    <main
+      key="client-view"
+      className="max-w-4xl mx-auto px-4 pt-5 animate-fade-in"
+    >
       <header className="relative bg-gradient-to-br from-[#4BBBC2] via-[#3CAAB2] to-[#2F8F98] dark:from-[#2C7F87] dark:via-[#22666E] dark:to-[#194E55] text-white rounded-3xl p-5 sm:p-6 shadow-md mb-5 transition-colors duration-200">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-4 min-w-0">
@@ -74,7 +85,9 @@ export function ClientCatalogView({
               <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-xs text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
                 <span
                   className={`w-2 h-2 rounded-full ${
-                    settings.isOpen ? 'bg-emerald-300 animate-pulse' : 'bg-red-300'
+                    settings.isOpen
+                      ? 'bg-emerald-300 animate-pulse'
+                      : 'bg-red-300'
                   }`}
                 />
                 {settings.isOpen
@@ -85,7 +98,8 @@ export function ClientCatalogView({
                 {storeName}
               </h1>
               <p className="text-white/90 text-sm sm:text-base mt-1">
-                Gelados da {ownerName} — escolha seus sabores e monte o pedido pelo WhatsApp!
+                Gelados da {ownerName} — escolha seus sabores e monte o pedido
+                pelo WhatsApp!
               </p>
             </div>
           </div>
@@ -132,7 +146,9 @@ export function ClientCatalogView({
       {settings.isOpen && settings.promoBanner && (
         <div className="mb-5 rounded-2xl p-4 bg-rose-50 dark:bg-rose-950/40 border-2 border-[#F27B96]/50 text-rose-950 dark:text-rose-200 flex items-center gap-3 animate-fade-in">
           <Megaphone className="w-5 h-5 shrink-0 text-[#F27B96]" />
-          <p className="text-sm sm:text-base font-bold">{settings.promoBanner}</p>
+          <p className="text-sm sm:text-base font-bold">
+            {settings.promoBanner}
+          </p>
         </div>
       )}
 
@@ -177,8 +193,8 @@ export function ClientCatalogView({
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
       >
         {isLoading ? (
-          Array.from({ length: 6 }).map((_, idx) => (
-            <ClientCardSkeleton key={`client-skeleton-${idx}`} />
+          ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'].map((id) => (
+            <ClientCardSkeleton key={id} />
           ))
         ) : visibleProducts.length === 0 ? (
           <div className="sm:col-span-2 lg:col-span-3 bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 text-center">
@@ -228,7 +244,9 @@ export function ClientCatalogView({
                 </p>
               </div>
             </div>
-            <span className="text-xl font-black">{formatBRL(totalCartPrice)}</span>
+            <span className="text-xl font-black">
+              {formatBRL(totalCartPrice)}
+            </span>
           </button>
         </div>
       )}

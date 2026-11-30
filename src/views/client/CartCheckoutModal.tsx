@@ -38,7 +38,10 @@ export function CartCheckoutModal({
   const [pixCopied, setPixCopied] = useState(false);
 
   const totalCount = items.reduce((acc, item) => acc + item.qty, 0);
-  const totalPrice = items.reduce((acc, item) => acc + item.price * item.qty, 0);
+  const totalPrice = items.reduce(
+    (acc, item) => acc + item.price * item.qty,
+    0,
+  );
 
   const copyPix = async () => {
     if (!pixKey) return;
@@ -145,22 +148,28 @@ export function CartCheckoutModal({
 
           <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3.5">
             <div>
-              <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">
+              <label
+                htmlFor="checkout-customer-name"
+                className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1"
+              >
                 Seu nome
               </label>
               <input
+                id="checkout-customer-name"
                 type="text"
                 placeholder="Ex: Maria, João..."
                 value={checkout.customerName}
-                onChange={(e) => updateCheckout({ customerName: e.target.value })}
+                onChange={(e) =>
+                  updateCheckout({ customerName: e.target.value })
+                }
                 className="w-full text-sm sm:text-base p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:border-[#4BBBC2] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+              <p className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1.5">
                 Como prefere receber?
-              </label>
+              </p>
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
@@ -194,9 +203,9 @@ export function CartCheckoutModal({
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+              <p className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1.5">
                 Forma de pagamento
-              </label>
+              </p>
               <div className="grid grid-cols-3 gap-2">
                 {(
                   [
@@ -225,7 +234,9 @@ export function CartCheckoutModal({
                   type="text"
                   placeholder="Precisa de troco para quanto? (opcional)"
                   value={checkout.changeFor}
-                  onChange={(e) => updateCheckout({ changeFor: e.target.value })}
+                  onChange={(e) =>
+                    updateCheckout({ changeFor: e.target.value })
+                  }
                   className="w-full mt-2 text-sm sm:text-base p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:border-[#4BBBC2] focus:outline-none"
                 />
               )}
@@ -265,7 +276,9 @@ export function CartCheckoutModal({
 
         <div className="shrink-0 px-5 sm:px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
           <div className="flex items-center justify-between text-lg font-extrabold mb-3">
-            <span className="text-slate-800 dark:text-slate-200">Total estimado:</span>
+            <span className="text-slate-800 dark:text-slate-200">
+              Total estimado:
+            </span>
             <span className="text-2xl text-emerald-700 dark:text-emerald-400">
               {formatBRL(totalPrice)}
             </span>
