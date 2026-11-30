@@ -71,13 +71,13 @@ export const FLAVOR_THEMES: Record<
 
 export const FILTER_CATEGORIES: FilterCategory[] = [
   'Todos',
-  'Chupa-chupa',
+  'Chup-Chup',
   'Picolé',
   'Sorvete',
 ];
 
 export const PRODUCT_CATEGORIES: ProductCategory[] = [
-  'Chupa-chupa',
+  'Chup-Chup',
   'Picolé',
   'Sorvete',
 ];
@@ -253,10 +253,10 @@ export const isMultiIcon = (emoji: string): boolean => {
 };
 
 export const INITIAL_PRODUCTS: Product[] = [
-  { id: '1', name: 'Chupa-chupa de Morango', category: 'Chupa-chupa', price: 3.0, stock: 24, emoji: '🍓', theme: 'rose', sortOrder: 1 },
-  { id: '2', name: 'Chupa-chupa de Coco Cremoso', category: 'Chupa-chupa', price: 3.0, stock: 18, emoji: '🥥', theme: 'sky', sortOrder: 2 },
-  { id: '3', name: 'Chupa-chupa de Maracujá', category: 'Chupa-chupa', price: 3.0, stock: 4, emoji: '🥭', theme: 'amber', sortOrder: 3 },
-  { id: '4', name: 'Chupa-chupa Ninho c/ Nutella', category: 'Chupa-chupa', price: 5.0, stock: 15, emoji: '🥛🍫', theme: 'stone', sortOrder: 4 },
+  { id: '1', name: 'Chup-Chup de Morango', category: 'Chup-Chup', price: 3.0, stock: 24, emoji: '🍓', theme: 'rose', sortOrder: 1 },
+  { id: '2', name: 'Chup-Chup de Coco Cremoso', category: 'Chup-Chup', price: 3.0, stock: 18, emoji: '🥥', theme: 'sky', sortOrder: 2 },
+  { id: '3', name: 'Chup-Chup de Maracujá', category: 'Chup-Chup', price: 3.0, stock: 4, emoji: '🥭', theme: 'amber', sortOrder: 3 },
+  { id: '4', name: 'Chup-Chup Ninho c/ Nutella', category: 'Chup-Chup', price: 5.0, stock: 15, emoji: '🥛🍫', theme: 'stone', sortOrder: 4 },
   { id: '5', name: 'Picolé de Limão', category: 'Picolé', price: 4.0, stock: 12, emoji: '🍋', theme: 'emerald', sortOrder: 5 },
   { id: '6', name: 'Picolé de Uva', category: 'Picolé', price: 4.0, stock: 9, emoji: '🍇', theme: 'purple', sortOrder: 6 },
   { id: '7', name: 'Picolé de Chocolate ao Leite', category: 'Picolé', price: 5.5, stock: 0, emoji: '🍫', theme: 'stone', sortOrder: 7 },

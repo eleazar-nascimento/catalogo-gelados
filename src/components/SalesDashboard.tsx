@@ -85,7 +85,7 @@ export function SalesDashboard({ sales }: SalesDashboardProps) {
     >();
 
     const byCategory: Record<ProductCategory, { units: number; revenue: number }> = {
-      'Chupa-chupa': { units: 0, revenue: 0 },
+      'Chup-Chup': { units: 0, revenue: 0 },
       Picolé: { units: 0, revenue: 0 },
       Sorvete: { units: 0, revenue: 0 },
     };

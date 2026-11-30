@@ -1,4 +1,4 @@
-export type ProductCategory = 'Chupa-chupa' | 'Picolé' | 'Sorvete';
+export type ProductCategory = 'Chup-Chup' | 'Picolé' | 'Sorvete';
 export type FilterCategory = 'Todos' | ProductCategory;
 export type FlavorThemeKey =
   | 'rose'

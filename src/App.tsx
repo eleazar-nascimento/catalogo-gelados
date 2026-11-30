@@ -71,7 +71,7 @@ interface ProductFormState {
 
 const EMPTY_FORM: ProductFormState = {
   name: '',
-  category: 'Chupa-chupa',
+  category: 'Chup-Chup',
   price: '3,00',
   stock: '10',
   emoji: '🍓',

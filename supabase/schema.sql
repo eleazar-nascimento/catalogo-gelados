@@ -1,7 +1,7 @@
 create table if not exists public.products (
   id text primary key,
   name text not null,
-  category text not null check (category in ('Chupa-chupa', 'Picolé', 'Sorvete')),
+  category text not null check (category in ('Chup-Chup', 'Picolé', 'Sorvete')),
   price numeric(10, 2) not null default 0,
   stock integer not null default 0 check (stock >= 0),
   emoji text not null default '🍦',
@@ -68,7 +68,7 @@ create table if not exists public.sales (
   id text primary key,
   product_id text not null,
   product_name text not null,
-  category text not null check (category in ('Chupa-chupa', 'Picolé', 'Sorvete')),
+  category text not null check (category in ('Chup-Chup', 'Picolé', 'Sorvete')),
   emoji text not null default '🍦',
   quantity integer not null check (quantity > 0),
   unit_price numeric(10, 2) not null default 0,

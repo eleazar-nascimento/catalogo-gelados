@@ -16,10 +16,13 @@ interface DbProductRow {
   sort_order?: number;
 }
 
+const normalizeCategory = (category: string): Product['category'] =>
+  category === 'Chupa-chupa' ? 'Chup-Chup' : (category as Product['category']);
+
 const mapRowToProduct = (row: DbProductRow): Product => ({
   id: row.id,
   name: row.name,
-  category: row.category,
+  category: normalizeCategory(row.category),
   price: Number(row.price),
   stock: row.stock,
   emoji: row.emoji,
@@ -30,7 +33,12 @@ const mapRowToProduct = (row: DbProductRow): Product => ({
 const readLocalProducts = (): Product[] => {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved) as Product[];
+    if (saved) {
+      return (JSON.parse(saved) as Product[]).map((p) => ({
+        ...p,
+        category: normalizeCategory(p.category),
+      }));
+    }
     return isSupabaseConfigured ? [] : INITIAL_PRODUCTS;
   } catch {
     return isSupabaseConfigured ? [] : INITIAL_PRODUCTS;

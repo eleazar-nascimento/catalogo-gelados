@@ -15,11 +15,14 @@ interface DbSaleRow {
   sold_at: string;
 }
 
+const normalizeCategory = (category: string): SaleRecord['category'] =>
+  category === 'Chupa-chupa' ? 'Chup-Chup' : (category as SaleRecord['category']);
+
 const mapRowToSale = (row: DbSaleRow): SaleRecord => ({
   id: row.id,
   productId: row.product_id,
   productName: row.product_name,
-  category: row.category,
+  category: normalizeCategory(row.category),
   emoji: row.emoji,
   quantity: row.quantity,
   unitPrice: Number(row.unit_price),
@@ -29,7 +32,12 @@ const mapRowToSale = (row: DbSaleRow): SaleRecord => ({
 const readLocalSales = (): SaleRecord[] => {
   try {
     const saved = localStorage.getItem(SALES_STORAGE_KEY);
-    return saved ? (JSON.parse(saved) as SaleRecord[]) : [];
+    return saved
+      ? (JSON.parse(saved) as SaleRecord[]).map((s) => ({
+          ...s,
+          category: normalizeCategory(s.category),
+        }))
+      : [];
   } catch {
     return [];
   }
