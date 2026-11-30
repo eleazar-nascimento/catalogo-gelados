@@ -1,41 +1,47 @@
-import { Eye, EyeOff, Lock, LogIn } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Lock, LogIn } from 'lucide-react';
 import { useState } from 'react';
 import type { ThemeMode } from '../hooks/useTheme';
 import { ThemeToggle } from './ui/ThemeToggle';
 
 interface PasswordGateProps {
-  expectedPassword: string;
+  authMode: 'supabase' | 'local';
+  defaultEmail: string;
   theme: ThemeMode;
   onToggleTheme: () => void;
-  onUnlock: () => void;
+  onSignIn: (email: string, password: string) => Promise<{ error: string | null }>;
   onBackToCatalog: () => void;
 }
 
 export function PasswordGate({
-  expectedPassword,
+  authMode,
+  defaultEmail,
   theme,
   onToggleTheme,
-  onUnlock,
+  onSignIn,
   onBackToCatalog,
 }: PasswordGateProps) {
+  const [email, setEmail] = useState(defaultEmail);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!password) return;
+    if (!password || (authMode === 'supabase' && !email.trim())) return;
 
-    if (password === expectedPassword) {
-      setError(false);
-      onUnlock();
-      return;
-    }
+    setIsSubmitting(true);
+    setErrorMessage(null);
 
-    if (typeof navigator !== 'undefined' && navigator.vibrate) {
-      navigator.vibrate([80, 40, 80]);
+    const { error } = await onSignIn(email, password);
+    setIsSubmitting(false);
+
+    if (error) {
+      if (typeof navigator !== 'undefined' && navigator.vibrate) {
+        navigator.vibrate([80, 40, 80]);
+      }
+      setErrorMessage(error);
     }
-    setError(true);
   };
 
   return (
@@ -60,32 +66,59 @@ export function PasswordGate({
           Dulka • Balcão
         </h1>
         <p className="text-base text-slate-600 dark:text-slate-400 mt-1">
-          Área da Dona Dulcineia. Digite a senha para liberar a edição.
+          {authMode === 'supabase'
+            ? 'Área da Dona Dulcineia. Entre com seu e-mail e senha.'
+            : 'Área da Dona Dulcineia. Digite a senha para liberar a edição.'}
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4 text-left">
+        <form onSubmit={(e) => void handleSubmit(e)} className="mt-6 space-y-4 text-left">
+          {authMode === 'supabase' && (
+            <div>
+              <label
+                htmlFor="seller-email"
+                className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5"
+              >
+                E-mail
+              </label>
+              <input
+                id="seller-email"
+                type="email"
+                autoComplete="email"
+                autoFocus={!defaultEmail}
+                required
+                placeholder="ex: dulka@email.com"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (errorMessage) setErrorMessage(null);
+                }}
+                className="w-full text-base sm:text-lg font-semibold px-4 py-3.5 rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#4BBBC2] focus:outline-none transition-colors"
+              />
+            </div>
+          )}
+
           <div>
             <label
               htmlFor="seller-password"
               className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5"
             >
-              Senha do Balcão
+              Senha
             </label>
             <div className="relative">
               <input
                 id="seller-password"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
-                autoFocus
+                autoFocus={authMode === 'local' || Boolean(defaultEmail)}
                 required
                 placeholder="Digite sua senha"
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
-                  if (error) setError(false);
+                  if (errorMessage) setErrorMessage(null);
                 }}
-                className={`w-full text-lg font-semibold pl-4 pr-14 py-4 rounded-2xl border-2 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-colors ${
-                  error
+                className={`w-full text-lg font-semibold pl-4 pr-14 py-3.5 rounded-2xl border-2 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-colors ${
+                  errorMessage
                     ? 'border-red-500 focus:border-red-500'
                     : 'border-slate-300 dark:border-slate-700 focus:border-[#4BBBC2]'
                 }`}
@@ -105,21 +138,31 @@ export function PasswordGate({
             </div>
           </div>
 
-          {error && (
+          {errorMessage && (
             <p
               role="alert"
               className="text-red-600 dark:text-red-400 font-bold text-sm text-center animate-fade-in"
             >
-              Senha incorreta, tente novamente.
+              {errorMessage}
             </p>
           )}
 
           <button
             type="submit"
-            className="w-full min-h-[56px] py-4 px-5 rounded-2xl bg-[#3CAAB2] hover:bg-[#31939A] active:scale-95 text-white font-extrabold text-lg shadow-md flex items-center justify-center gap-2 transition-all touch-manipulation"
+            disabled={isSubmitting}
+            className="w-full min-h-[56px] py-4 px-5 rounded-2xl bg-[#3CAAB2] hover:bg-[#31939A] disabled:opacity-70 active:scale-95 text-white font-extrabold text-lg shadow-md flex items-center justify-center gap-2 transition-all touch-manipulation"
           >
-            <LogIn className="w-5 h-5" />
-            Entrar no Balcão
+            {isSubmitting ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" />
+                Entrando...
+              </>
+            ) : (
+              <>
+                <LogIn className="w-5 h-5" />
+                Entrar no Balcão
+              </>
+            )}
           </button>
 
           <button

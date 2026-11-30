@@ -50,6 +50,7 @@ import {
 import type { IconGroup } from './constants/catalog';
 import { useProductsSync } from './hooks/useProductsSync';
 import { useSalesSync } from './hooks/useSalesSync';
+import { useSellerAuth } from './hooks/useSellerAuth';
 import { useStoreSettings } from './hooks/useStoreSettings';
 import { useTheme } from './hooks/useTheme';
 import { deleteProductImage, uploadProductImage } from './lib/imageUpload';
@@ -66,17 +67,12 @@ import type {
 } from './types';
 import { generateStatusMenuImage } from './utils/menuCardGenerator';
 
-const PIN_STORAGE_KEY = 'gelados_balcao_unlocked_v1';
 const SELLER_PATH = '/balcao';
 const STORE_NAME =
   (import.meta.env.VITE_STORE_NAME as string | undefined) || 'Dulka Chup-Chup';
 const OWNER_NAME = 'Dona Dulcineia';
 const WHATSAPP_PHONE =
   (import.meta.env.VITE_WHATSAPP_PHONE as string | undefined)?.replace(/\D/g, '') || '';
-const SELLER_PASSWORD =
-  (import.meta.env.VITE_SELLER_PASSWORD as string | undefined) ||
-  (import.meta.env.VITE_SELLER_PIN as string | undefined) ||
-  '1234';
 
 interface ProductFormState {
   name: string;
@@ -118,13 +114,14 @@ export default function App() {
     return import.meta.env.DEV || params.get('demo') === '1';
   }, []);
 
-  const [isUnlocked, setIsUnlocked] = useState(() => {
-    try {
-      return localStorage.getItem(PIN_STORAGE_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const {
+    authMode,
+    savedEmail,
+    isAuthenticated,
+    isAuthLoading,
+    signIn,
+    signOut,
+  } = useSellerAuth();
 
   const viewMode: 'seller' | 'client' = pathname.startsWith(SELLER_PATH)
     ? 'seller'
@@ -142,7 +139,7 @@ export default function App() {
     restoreSnapshotRemote,
   } = useProductsSync();
 
-  const { sales, recordSale, removeSale } = useSalesSync();
+  const { sales, recordSale, removeSale } = useSalesSync(isAuthenticated);
   const { settings, updateSettings } = useStoreSettings();
 
   const [sellerTab, setSellerTab] = useState<'freezer' | 'dashboard'>('freezer');
@@ -355,12 +352,7 @@ export default function App() {
 
   const handleLogout = () => {
     triggerHaptic();
-    try {
-      localStorage.removeItem(PIN_STORAGE_KEY);
-    } catch {
-      // Ignora erro de armazenamento privado
-    }
-    setIsUnlocked(false);
+    void signOut();
   };
 
   const handleFlavorNameChange = (name: string) => {
@@ -652,20 +644,29 @@ export default function App() {
 
   const totalUnitsInStock = products.reduce((sum, p) => sum + p.stock, 0);
 
-  if (viewMode === 'seller' && !isUnlocked) {
+  if (viewMode === 'seller' && isAuthLoading) {
+    return (
+      <main className="min-h-screen bg-slate-100 dark:bg-slate-950 flex items-center justify-center p-4">
+        <div className="flex flex-col items-center gap-3 text-slate-600 dark:text-slate-300">
+          <img
+            src="/dulka-logo.svg"
+            alt="Logo Dulka Chup-Chup"
+            className="w-20 h-20 rounded-full shadow-md animate-pulse"
+          />
+          <p className="font-bold text-base">Verificando acesso ao balcão...</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (viewMode === 'seller' && !isAuthenticated) {
     return (
       <PasswordGate
-        expectedPassword={SELLER_PASSWORD}
+        authMode={authMode}
+        defaultEmail={savedEmail}
         theme={theme}
         onToggleTheme={toggleTheme}
-        onUnlock={() => {
-          try {
-            localStorage.setItem(PIN_STORAGE_KEY, 'true');
-          } catch {
-            // Ignora erro de armazenamento privado
-          }
-          setIsUnlocked(true);
-        }}
+        onSignIn={signIn}
         onBackToCatalog={() => navigateTo('/')}
       />
     );

@@ -43,7 +43,7 @@ const readLocalSales = (): SaleRecord[] => {
   }
 };
 
-export function useSalesSync() {
+export function useSalesSync(canReadRemote = true) {
   const [sales, setSales] = useState<SaleRecord[]>(readLocalSales);
 
   useEffect(() => {
@@ -54,9 +54,9 @@ export function useSalesSync() {
     }
   }, [sales]);
 
-  // Carrega vendas dos últimos 6 meses do Supabase (consulta leve e barata)
+  // Carrega vendas dos últimos 6 meses do Supabase apenas quando autenticado
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase || !canReadRemote) return;
     let active = true;
     const client = supabase;
 
@@ -88,7 +88,7 @@ export function useSalesSync() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [canReadRemote]);
 
   const recordSale = useCallback((product: Product, quantity: number): string => {
     const sale: SaleRecord = {
