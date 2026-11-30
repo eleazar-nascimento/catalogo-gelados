@@ -17,7 +17,27 @@ export interface Product {
   stock: number;
   emoji: string;
   theme: FlavorThemeKey;
+  description?: string;
+  featured?: boolean;
   sortOrder?: number;
+}
+
+export interface StoreSettings {
+  isOpen: boolean;
+  closedMessage: string;
+  pixKey: string;
+  promoBanner: string;
+}
+
+export type DeliveryMethod = 'retirada' | 'entrega';
+export type PaymentMethod = 'pix' | 'dinheiro' | 'cartao';
+
+export interface CheckoutInfo {
+  customerName: string;
+  deliveryMethod: DeliveryMethod;
+  address: string;
+  paymentMethod: PaymentMethod;
+  changeFor: string;
 }
 
 export interface ToastState {
@@ -42,4 +62,5 @@ export interface WhatsAppModalState {
   title: string;
   message: string;
   targetPhone?: string;
+  showPixCopy?: boolean;
 }

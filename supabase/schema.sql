@@ -6,6 +6,8 @@ create table if not exists public.products (
   stock integer not null default 0 check (stock >= 0),
   emoji text not null default '🍦',
   theme text not null default 'sky',
+  description text not null default '',
+  featured boolean not null default false,
   sort_order integer not null default 0,
   updated_at timestamptz not null default now()
 );
@@ -81,6 +83,33 @@ alter table public.sales enable row level security;
 
 create policy "Leitura e escrita de vendas do balcao"
 on public.sales for all
+to anon, authenticated
+using (true)
+with check (true);
+
+-- ============================================================================
+-- CONFIGURAÇÕES DA LOJA (Aberta/Fechada, Pix, Banner promocional)
+-- ============================================================================
+create table if not exists public.store_settings (
+  id text primary key default 'default',
+  is_open boolean not null default true,
+  closed_message text not null default 'No momento estamos fechados. Voltamos em breve!',
+  pix_key text not null default '',
+  promo_banner text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+alter publication supabase_realtime add table public.store_settings;
+
+alter table public.store_settings enable row level security;
+
+create policy "Leitura publica das configuracoes"
+on public.store_settings for select
+to anon, authenticated
+using (true);
+
+create policy "Escrita das configuracoes do balcao"
+on public.store_settings for all
 to anon, authenticated
 using (true)
 with check (true);

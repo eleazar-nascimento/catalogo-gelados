@@ -13,6 +13,8 @@ interface DbProductRow {
   stock: number;
   emoji: string;
   theme: Product['theme'];
+  description?: string | null;
+  featured?: boolean | null;
   sort_order?: number;
 }
 
@@ -27,6 +29,8 @@ const mapRowToProduct = (row: DbProductRow): Product => ({
   stock: row.stock,
   emoji: row.emoji,
   theme: row.theme,
+  description: row.description ?? '',
+  featured: Boolean(row.featured),
   sortOrder: row.sort_order ?? 0,
 });
 
@@ -189,7 +193,7 @@ export function useProductsSync() {
   const upsertProductRemote = useCallback(async (product: Product) => {
     if (!supabase) return;
     setSyncStatus('syncing');
-    const { error } = await supabase.from('products').upsert({
+    const baseRow = {
       id: product.id,
       name: product.name,
       category: product.category,
@@ -198,7 +202,21 @@ export function useProductsSync() {
       emoji: product.emoji,
       theme: product.theme,
       sort_order: product.sortOrder ?? 0,
+    };
+
+    const { error } = await supabase.from('products').upsert({
+      ...baseRow,
+      description: product.description ?? '',
+      featured: Boolean(product.featured),
     });
+
+    if (error && error.message?.includes('column')) {
+      // Fallback caso as colunas novas ainda não tenham sido migradas no banco
+      const fallback = await supabase.from('products').upsert(baseRow);
+      setSyncStatus(fallback.error ? 'error' : 'synced');
+      return;
+    }
+
     setSyncStatus(error ? 'error' : 'synced');
   }, []);
 
