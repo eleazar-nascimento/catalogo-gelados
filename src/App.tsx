@@ -20,7 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { WhatsAppIcon } from './components/icons/WhatsAppIcon';
-import { PinGate } from './components/PinGate';
+import { PasswordGate } from './components/PasswordGate';
 import { SalesDashboard } from './components/SalesDashboard';
 import { Modal } from './components/ui/Modal';
 import { ClientCardSkeleton, SellerCardSkeleton } from './components/ui/Skeleton';
@@ -55,7 +55,10 @@ const STORE_NAME =
 const OWNER_NAME = 'Dona Dulcineia';
 const WHATSAPP_PHONE =
   (import.meta.env.VITE_WHATSAPP_PHONE as string | undefined)?.replace(/\D/g, '') || '';
-const SELLER_PIN = (import.meta.env.VITE_SELLER_PIN as string | undefined) || '1234';
+const SELLER_PASSWORD =
+  (import.meta.env.VITE_SELLER_PASSWORD as string | undefined) ||
+  (import.meta.env.VITE_SELLER_PIN as string | undefined) ||
+  '1234';
 
 interface ProductFormState {
   name: string;
@@ -482,8 +485,8 @@ export default function App() {
 
   if (viewMode === 'seller' && !isUnlocked) {
     return (
-      <PinGate
-        expectedPin={SELLER_PIN}
+      <PasswordGate
+        expectedPassword={SELLER_PASSWORD}
         theme={theme}
         onToggleTheme={toggleTheme}
         onUnlock={() => {
@@ -598,7 +601,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  title="Sair do balcão e pedir código novamente"
+                  title="Sair do balcão e pedir senha novamente"
                   className="min-h-[44px] inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-950/60 hover:border-red-200 dark:hover:border-red-800 hover:text-red-700 dark:hover:text-red-300 text-slate-700 dark:text-slate-200 font-bold text-sm sm:text-base transition-all active:scale-95 touch-manipulation"
                 >
                   <LogOut className="w-5 h-5" />
