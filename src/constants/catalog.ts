@@ -157,100 +157,12 @@ export const ICON_GROUPS: IconGroup[] = [
   },
 ];
 
-const normalizeText = (value: string): string =>
-  value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-
-export function suggestIconAndTheme(
-  flavorName: string
-): { emoji: string; theme: FlavorThemeKey } | null {
-  const text = normalizeText(flavorName);
-  if (text.trim().length < 3) return null;
-
-  // Combinações específicas primeiro
-  if (text.includes('floresta negra')) return { emoji: '🍒🍫', theme: 'stone' };
-  if (text.includes('prestigio') || (text.includes('coco') && text.includes('choc')))
-    return { emoji: '🥥🍫', theme: 'stone' };
-  if (text.includes('sensacao') || (text.includes('morango') && text.includes('choc')))
-    return { emoji: '🍓🍫', theme: 'rose' };
-  if (text.includes('morango') && (text.includes('ninho') || text.includes('leite')))
-    return { emoji: '🍓🥛', theme: 'rose' };
-  if (
-    (text.includes('ninho') || text.includes('leite')) &&
-    (text.includes('nutella') || text.includes('avela') || text.includes('choc'))
-  )
-    return { emoji: '🥛🍫', theme: 'stone' };
-  if (text.includes('cookie') || text.includes('oreo') || text.includes('negresco'))
-    return { emoji: '🍪🥛', theme: 'stone' };
-  if (text.includes('menta') && text.includes('choc'))
-    return { emoji: '🌿🍫', theme: 'emerald' };
-  if (text.includes('banana') && (text.includes('choc') || text.includes('nutella')))
-    return { emoji: '🍌🍫', theme: 'amber' };
-  if (text.includes('mousse') && text.includes('limao'))
-    return { emoji: '🍋🥛', theme: 'emerald' };
-  if (text.includes('mousse') && text.includes('maracuja'))
-    return { emoji: '🥭🥛', theme: 'amber' };
-
-  // Sabores individuais
-  if (text.includes('morango') || text.includes('framboesa'))
-    return { emoji: '🍓', theme: 'rose' };
-  if (text.includes('laranja') || text.includes('tangerina') || text.includes('mexerica'))
-    return { emoji: '🍊', theme: 'amber' };
-  if (text.includes('coco')) return { emoji: '🥥', theme: 'sky' };
-  if (text.includes('limao')) return { emoji: '🍋', theme: 'emerald' };
-  if (text.includes('maracuja') || text.includes('manga'))
-    return { emoji: '🥭', theme: 'amber' };
-  if (text.includes('uva')) return { emoji: '🍇', theme: 'purple' };
-  if (text.includes('acai') || text.includes('mirtilo'))
-    return { emoji: '🫐', theme: 'purple' };
-  if (text.includes('abacaxi')) return { emoji: '🍍', theme: 'amber' };
-  if (text.includes('melancia')) return { emoji: '🍉', theme: 'rose' };
-  if (text.includes('banana')) return { emoji: '🍌', theme: 'amber' };
-  if (text.includes('cereja')) return { emoji: '🍒', theme: 'rose' };
-  if (text.includes('kiwi')) return { emoji: '🥝', theme: 'emerald' };
-  if (text.includes('pessego')) return { emoji: '🍑', theme: 'amber' };
-  if (text.includes('maca')) return { emoji: '🍏', theme: 'emerald' };
-  if (text.includes('pacoca') || text.includes('amendoim'))
-    return { emoji: '🥜', theme: 'amber' };
-  if (text.includes('doce de leite') || text.includes('caramelo') || text.includes('pudim'))
-    return { emoji: '🍯', theme: 'amber' };
-  if (text.includes('cafe') || text.includes('capuccino') || text.includes('cappuccino'))
-    return { emoji: '☕', theme: 'stone' };
-  if (text.includes('menta') || text.includes('pistache'))
-    return { emoji: '🌿', theme: 'emerald' };
-  if (text.includes('napolitano') || text.includes('tutti') || text.includes('chiclete'))
-    return { emoji: '🍨', theme: 'pink' };
-  if (text.includes('flocos')) return { emoji: '🍧', theme: 'sky' };
-  if (
-    text.includes('chocolate') ||
-    text.includes('nutella') ||
-    text.includes('brigadeiro') ||
-    text.includes('cacau')
-  )
-    return { emoji: '🍫', theme: 'stone' };
-  if (text.includes('ninho') || text.includes('leite') || text.includes('creme'))
-    return { emoji: '🥛', theme: 'sky' };
-
-  return null;
-}
-
-export const isMultiIcon = (emoji: string): boolean => {
-  const trimmed = emoji.trim();
-  if (!trimmed) return false;
-  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
-    const segmenter = new Intl.Segmenter('pt-BR', { granularity: 'grapheme' });
-    let count = 0;
-    for (const _ of segmenter.segment(trimmed)) {
-      void _;
-      count += 1;
-      if (count > 1) return true;
-    }
-    return false;
-  }
-  return Array.from(trimmed).length > 2;
-};
+export {
+  formatBRL,
+  isMultiIcon,
+  parseBRLInput,
+  suggestIconAndTheme,
+} from '../domain/rules/catalogRules';
 
 export const INITIAL_PRODUCTS: Product[] = [
   { id: '1', name: 'Chup-Chup de Morango', category: 'Chup-Chup', price: 3.0, stock: 24, emoji: '🍓', theme: 'rose', sortOrder: 1 },
@@ -263,12 +175,3 @@ export const INITIAL_PRODUCTS: Product[] = [
   { id: '8', name: 'Pote Sorvete Napolitano 2L', category: 'Sorvete', price: 22.0, stock: 5, emoji: '🍨', theme: 'pink', sortOrder: 8 },
   { id: '9', name: 'Pote Sorvete Flocos 2L', category: 'Sorvete', price: 24.0, stock: 3, emoji: '🍧', theme: 'sky', sortOrder: 9 },
 ];
-
-export const formatBRL = (value: number): string =>
-  value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
-export const parseBRLInput = (raw: string): number => {
-  const normalized = raw.trim().replace(/\./g, '').replace(',', '.');
-  const parsed = Number.parseFloat(normalized);
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
-};

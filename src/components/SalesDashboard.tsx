@@ -8,8 +8,13 @@ import {
   Trophy,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { formatBRL, isMultiIcon, PRODUCT_CATEGORIES } from '../constants/catalog';
-import type { ProductCategory, SaleRecord } from '../types';
+import { PRODUCT_CATEGORIES } from '../constants/catalog';
+import {
+  calculateMonthlySalesStats,
+  formatBRL,
+  isMultiIcon,
+} from '../domain/rules/catalogRules';
+import type { SaleRecord } from '../domain/entities/catalog';
 
 interface SalesDashboardProps {
   sales: SaleRecord[];
@@ -68,61 +73,10 @@ export function SalesDashboard({ sales }: SalesDashboardProps) {
       .reduce((acc, s) => acc + s.quantity, 0);
   }, [sales]);
 
-  const stats = useMemo(() => {
-    let totalUnits = 0;
-    let totalRevenue = 0;
-
-    const byFlavor = new Map<
-      string,
-      {
-        productId: string;
-        name: string;
-        emoji: string;
-        category: ProductCategory;
-        units: number;
-        revenue: number;
-      }
-    >();
-
-    const byCategory: Record<ProductCategory, { units: number; revenue: number }> = {
-      'Chup-Chup': { units: 0, revenue: 0 },
-      Picolé: { units: 0, revenue: 0 },
-      Sorvete: { units: 0, revenue: 0 },
-    };
-
-    for (const sale of monthlySales) {
-      const revenue = sale.quantity * sale.unitPrice;
-      totalUnits += sale.quantity;
-      totalRevenue += revenue;
-
-      const catEntry = byCategory[sale.category];
-      if (catEntry) {
-        catEntry.units += sale.quantity;
-        catEntry.revenue += revenue;
-      }
-
-      const key = `${sale.productId}::${sale.productName}`;
-      const existing = byFlavor.get(key);
-      if (existing) {
-        existing.units += sale.quantity;
-        existing.revenue += revenue;
-      } else {
-        byFlavor.set(key, {
-          productId: sale.productId,
-          name: sale.productName,
-          emoji: sale.emoji,
-          category: sale.category,
-          units: sale.quantity,
-          revenue,
-        });
-      }
-    }
-
-    const ranking = Array.from(byFlavor.values()).sort((a, b) => b.units - a.units);
-    const topFlavor = ranking[0] ?? null;
-
-    return { totalUnits, totalRevenue, ranking, topFlavor, byCategory };
-  }, [monthlySales]);
+  const stats = useMemo(
+    () => calculateMonthlySalesStats(monthlySales),
+    [monthlySales]
+  );
 
   const maxFlavorUnits = stats.topFlavor?.units || 1;
 
