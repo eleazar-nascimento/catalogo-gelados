@@ -30,7 +30,7 @@ test.describe('Catálogo Público (/)', () => {
     await expect(page.getByText('Picolé de Chocolate ao Leite')).toBeHidden();
   });
 
-  test('monta pedido no carrinho com entrega e gera mensagem para WhatsApp', async ({
+  test('monta pedido no carrinho e gera mensagem para WhatsApp', async ({
     page,
   }) => {
     await expect(page.getByText('Chup-Chup de Morango')).toBeVisible();
@@ -46,12 +46,8 @@ test.describe('Catálogo Público (/)', () => {
     await page.getByRole('button', { name: /Ver meu pedido/ }).click();
     await expect(page.getByText('Seu Pedido (2 itens)')).toBeVisible();
 
-    // Preenche dados do checkout
+    // Preenche dados do checkout (retirada no local + pagamento)
     await page.getByLabel('Seu nome').fill('Fernanda');
-    await page.getByRole('button', { name: 'Entrega' }).click();
-    await page
-      .getByPlaceholder('Endereço e ponto de referência')
-      .fill('Rua das Palmeiras, 120');
     await page.getByRole('button', { name: 'Dinheiro' }).click();
     await page
       .getByPlaceholder('Precisa de troco para quanto? (opcional)')
@@ -66,7 +62,7 @@ test.describe('Catálogo Público (/)', () => {
       page.getByText('Seu Pedido Pronto para o WhatsApp'),
     ).toBeVisible();
     await expect(page.getByText(/Fernanda/)).toBeVisible();
-    await expect(page.getByText(/Rua das Palmeiras, 120/)).toBeVisible();
+    await expect(page.getByText(/Retirar no local/)).toBeVisible();
     await expect(page.getByText(/troco para R\$ 50/)).toBeVisible();
   });
 

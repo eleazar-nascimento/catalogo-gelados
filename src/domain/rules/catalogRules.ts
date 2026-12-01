@@ -262,7 +262,7 @@ export function buildClientOrderWhatsAppMessage(params: {
   const paymentLabels: Record<PaymentMethod, string> = {
     pix: 'Pix',
     dinheiro: 'Dinheiro',
-    cartao: 'Cartão',
+    picpay: 'PicPay',
   };
 
   let msg = `Olá! Gostaria de fazer um pedido de *${storeName}*:\n`;
@@ -276,12 +276,7 @@ export function buildClientOrderWhatsAppMessage(params: {
   });
 
   msg += `\n💰 *Total estimado:* ${formatBRL(totalPrice)}\n`;
-  msg += `📦 *Recebimento:* ${
-    checkout.deliveryMethod === 'entrega' ? 'Entrega' : 'Retirar no local'
-  }\n`;
-  if (checkout.deliveryMethod === 'entrega' && checkout.address.trim()) {
-    msg += `📍 *Endereço:* ${checkout.address.trim()}\n`;
-  }
+  msg += `📦 *Recebimento:* Retirar no local\n`;
   msg += `💳 *Pagamento:* ${paymentLabels[checkout.paymentMethod]}`;
   if (checkout.paymentMethod === 'dinheiro' && checkout.changeFor.trim()) {
     msg += ` (troco para ${checkout.changeFor.trim()})`;

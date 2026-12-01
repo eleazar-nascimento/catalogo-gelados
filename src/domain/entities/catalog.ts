@@ -42,13 +42,10 @@ export interface StoreSettings {
   promoBanner: string;
 }
 
-export type DeliveryMethod = 'retirada' | 'entrega';
-export type PaymentMethod = 'pix' | 'dinheiro' | 'cartao';
+export type PaymentMethod = 'pix' | 'dinheiro' | 'picpay';
 
 export interface CheckoutInfo {
   customerName: string;
-  deliveryMethod: DeliveryMethod;
-  address: string;
   paymentMethod: PaymentMethod;
   changeFor: string;
 }

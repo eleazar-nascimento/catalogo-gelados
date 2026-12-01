@@ -2,11 +2,7 @@ import { Check, Copy, ShoppingBag, X } from 'lucide-react';
 import { useState } from 'react';
 import { WhatsAppIcon } from '../../components/icons/WhatsAppIcon';
 import { Modal } from '../../components/ui/Modal';
-import type {
-  CartItem,
-  DeliveryMethod,
-  PaymentMethod,
-} from '../../domain/entities/catalog';
+import type { CartItem, PaymentMethod } from '../../domain/entities/catalog';
 import {
   buildClientOrderWhatsAppMessage,
   formatBRL,
@@ -168,50 +164,14 @@ export function CartCheckoutModal({
 
             <div>
               <p className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1.5">
-                Como prefere receber?
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    ['retirada', 'Retirar no local'],
-                    ['entrega', 'Entrega'],
-                  ] as [DeliveryMethod, string][]
-                ).map(([val, label]) => (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => updateCheckout({ deliveryMethod: val })}
-                    className={`py-2.5 px-3 rounded-xl font-bold text-sm border-2 transition-all active:scale-95 touch-manipulation ${
-                      checkout.deliveryMethod === val
-                        ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 border-slate-900 dark:border-white'
-                        : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              {checkout.deliveryMethod === 'entrega' && (
-                <input
-                  type="text"
-                  placeholder="Endereço e ponto de referência"
-                  value={checkout.address}
-                  onChange={(e) => updateCheckout({ address: e.target.value })}
-                  className="w-full mt-2 text-sm sm:text-base p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:border-[#4BBBC2] focus:outline-none"
-                />
-              )}
-            </div>
-
-            <div>
-              <p className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1.5">
-                Forma de pagamento
+                Forma de pagamento (retirada no local)
               </p>
               <div className="grid grid-cols-3 gap-2">
                 {(
                   [
                     ['pix', 'Pix'],
                     ['dinheiro', 'Dinheiro'],
-                    ['cartao', 'Cartão'],
+                    ['picpay', 'PicPay'],
                   ] as [PaymentMethod, string][]
                 ).map(([val, label]) => (
                   <button

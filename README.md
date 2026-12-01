@@ -14,7 +14,7 @@ Aplicação web progressiva (**PWA**) construída para um negócio real de bairr
 - **Estoque ao vivo via WebSockets (Supabase Realtime):** quando uma baixa é feita no balcão, o estoque atualiza instantaneamente na tela do cliente sem recarregar a página.
 - **Busca rápida + filtros:** busca sem acento por sabor/descrição, filtro por categoria (`Chup-Chup`, `Picolé`, `Sorvete`) e filtro _Só disponíveis_.
 - **Destaques e fotos reais:** sabores marcados como **Destaque ⭐** aparecem primeiro; fotos opcionais são exibidas em destaque com fallback automático para ícones/combinações de emojis.
-- **Carrinho inteligente + Checkout para WhatsApp:** limita automaticamente as quantidades ao estoque real, coleta nome, entrega/retirada, endereço, forma de pagamento (Pix, Dinheiro com troco ou Cartão) e oferece cópia rápida da **Chave Pix**.
+- **Carrinho inteligente + Checkout para WhatsApp:** limita automaticamente as quantidades ao estoque real, coleta nome, retirada no local, forma de pagamento (Pix, Dinheiro com troco ou PicPay) e oferece cópia rápida da **Chave Pix**.
 - **Status da Loja e Promoções:** exibe banner automático quando a loja está fechada ou quando há promoção do dia.
 
 ### ❄️ Área do Balcão (`/balcao`)

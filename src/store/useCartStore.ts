@@ -8,8 +8,6 @@ import type {
 
 export const INITIAL_CHECKOUT: CheckoutInfo = {
   customerName: '',
-  deliveryMethod: 'retirada',
-  address: '',
   paymentMethod: 'pix',
   changeFor: '',
 };

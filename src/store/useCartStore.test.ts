@@ -47,12 +47,12 @@ describe('useCartStore', () => {
   it('atualiza parcialmente dados do checkout sem perder campos anteriores', () => {
     const { updateCheckout } = useCartStore.getState();
 
-    updateCheckout({ customerName: 'Carlos', deliveryMethod: 'entrega' });
-    updateCheckout({ address: 'Av. Central, 100' });
+    updateCheckout({ customerName: 'Carlos', paymentMethod: 'picpay' });
+    updateCheckout({ changeFor: 'R$ 20' });
 
     const { checkout } = useCartStore.getState();
     expect(checkout.customerName).toBe('Carlos');
-    expect(checkout.deliveryMethod).toBe('entrega');
-    expect(checkout.address).toBe('Av. Central, 100');
+    expect(checkout.paymentMethod).toBe('picpay');
+    expect(checkout.changeFor).toBe('R$ 20');
   });
 });

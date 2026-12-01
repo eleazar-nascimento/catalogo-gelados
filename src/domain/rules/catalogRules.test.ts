@@ -120,12 +120,10 @@ describe('catalogRules', () => {
     expect(items.find((i) => i.id === '3')).toBeUndefined();
   });
 
-  it('formata mensagem de pedido do cliente com entrega, endereço e troco', () => {
+  it('formata mensagem de pedido do cliente com retirada no local e pagamento', () => {
     const items = buildCartItems({ '2': 2 }, SAMPLE_PRODUCTS);
     const checkout: CheckoutInfo = {
       customerName: 'Ana',
-      deliveryMethod: 'entrega',
-      address: 'Rua das Flores, 42',
       paymentMethod: 'dinheiro',
       changeFor: 'R$ 50',
     };
@@ -139,8 +137,15 @@ describe('catalogRules', () => {
     expect(msg).toContain('*Dulka Chup-Chup*');
     expect(msg).toContain('Ana');
     expect(msg).toContain('2x* Chup-Chup Ninho c/ Nutella');
-    expect(msg).toContain('Rua das Flores, 42');
+    expect(msg).toContain('Retirar no local');
     expect(msg).toContain('troco para R$ 50');
+
+    const picpayMsg = buildClientOrderWhatsAppMessage({
+      items,
+      checkout: { customerName: 'Ana', paymentMethod: 'picpay', changeFor: '' },
+      storeName: 'Dulka Chup-Chup',
+    });
+    expect(picpayMsg).toContain('PicPay');
   });
 
   it('gera mensagem de lista disponível do balcão ignorando itens zerados', () => {
