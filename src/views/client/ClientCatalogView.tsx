@@ -79,7 +79,7 @@ export function ClientCatalogView({
             <img
               src="/dulka-logo.svg"
               alt={`Logo ${storeName}`}
-              className="w-20 h-20 sm:w-24 sm:h-24 rounded-full shrink-0 shadow-lg ring-4 ring-white/30"
+              className="w-16 h-16 sm:w-24 sm:h-24 rounded-full shrink-0 shadow-lg ring-4 ring-white/30"
             />
             <div className="min-w-0">
               <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-xs text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2">

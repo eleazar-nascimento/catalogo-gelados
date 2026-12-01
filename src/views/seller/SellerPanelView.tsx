@@ -310,53 +310,33 @@ export function SellerPanelView({
       key="seller-view"
       className="max-w-4xl mx-auto px-4 pt-5 animate-fade-in"
     >
-      <header className="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border-2 border-slate-200 dark:border-slate-800 mb-5 transition-colors duration-200">
-        <div className="flex items-start justify-between gap-3 mb-4">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <img
-              src="/dulka-logo.svg"
-              alt={`Logo ${storeName}`}
-              className="w-14 h-14 sm:w-16 sm:h-16 rounded-full shrink-0 shadow-xs"
-            />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                  {storeName}
-                </h1>
-                <span
-                  className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${
-                    syncStatus === 'synced'
-                      ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300'
-                      : syncStatus === 'syncing'
-                        ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300'
-                        : syncStatus === 'error'
-                          ? 'bg-red-100 dark:bg-red-950/80 text-red-800 dark:text-red-300'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {syncStatus === 'local' ? (
-                    <CloudOff className="w-3.5 h-3.5" />
-                  ) : (
-                    <Cloud className="w-3.5 h-3.5" />
-                  )}
-                  {syncStatus === 'synced'
-                    ? 'Salvo na nuvem'
-                    : syncStatus === 'syncing'
-                      ? 'Salvando...'
-                      : syncStatus === 'error'
-                        ? 'Sem conexão (salvo local)'
-                        : 'Salvo neste aparelho'}
-                </span>
-              </div>
-
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1">
-                Freezer da {ownerName} • Hoje:{' '}
-                <strong className="text-slate-900 dark:text-white underline decoration-[#4BBBC2] decoration-2">
-                  {totalUnitsInStock} unidades
-                </strong>
-              </p>
-            </div>
-          </div>
+      <header className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-slate-200 dark:border-slate-800 mb-5 transition-colors duration-200">
+        {/* Linha superior: status de sincronização + ações rápidas */}
+        <div className="flex items-center justify-between gap-2 mb-3.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span
+            className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap ${
+              syncStatus === 'synced'
+                ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300'
+                : syncStatus === 'syncing'
+                  ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300'
+                  : syncStatus === 'error'
+                    ? 'bg-red-100 dark:bg-red-950/80 text-red-800 dark:text-red-300'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            {syncStatus === 'local' ? (
+              <CloudOff className="w-3.5 h-3.5 shrink-0" />
+            ) : (
+              <Cloud className="w-3.5 h-3.5 shrink-0" />
+            )}
+            {syncStatus === 'synced'
+              ? 'Salvo na nuvem'
+              : syncStatus === 'syncing'
+                ? 'Salvando...'
+                : syncStatus === 'error'
+                  ? 'Sem conexão'
+                  : 'Salvo no aparelho'}
+          </span>
 
           <div className="flex items-center gap-2 shrink-0">
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
@@ -381,6 +361,30 @@ export function SellerPanelView({
               <LogOut className="w-5 h-5" />
               <span className="hidden sm:inline">Sair</span>
             </button>
+          </div>
+        </div>
+
+        {/* Bloco da marca e resumo do freezer com largura total */}
+        <div className="flex items-center gap-3.5 sm:gap-4 mb-4">
+          <img
+            src="/dulka-logo.svg"
+            alt={`Logo ${storeName}`}
+            className="w-16 h-16 sm:w-20 sm:h-20 rounded-full shrink-0 shadow-xs"
+          />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+              {storeName}
+            </h1>
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-0.5">
+              Freezer da {ownerName}
+            </p>
+            <p className="inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-0.5 rounded-lg bg-[#4BBBC2]/15 text-slate-900 dark:text-white text-sm sm:text-base font-bold">
+              Hoje:{' '}
+              <strong className="text-[#23747C] dark:text-[#66D1D8]">
+                {totalUnitsInStock}{' '}
+                {totalUnitsInStock === 1 ? 'unidade' : 'unidades'}
+              </strong>
+            </p>
           </div>
         </div>
 
