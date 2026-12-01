@@ -27,6 +27,30 @@ const drawRoundedRect = (
   ctx.closePath();
 };
 
+const wrapTextByWidth = (
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string[] => {
+  const words = text.trim().split(/\s+/);
+  if (words.length === 0) return [text];
+
+  const lines: string[] = [];
+  let currentLine = words[0];
+
+  for (let i = 1; i < words.length; i += 1) {
+    const candidate = `${currentLine} ${words[i]}`;
+    if (ctx.measureText(candidate).width <= maxWidth) {
+      currentLine = candidate;
+    } else {
+      lines.push(currentLine);
+      currentLine = words[i];
+    }
+  }
+  lines.push(currentLine);
+  return lines;
+};
+
 export async function generateStatusMenuImage(
   products: Product[],
   storeName: string,
@@ -143,35 +167,50 @@ export async function generateStatusMenuImage(
       cursorY += 46;
 
       for (const item of items) {
-        if (cursorY > maxY - 30) {
+        const priceText = formatBRL(item.price);
+        ctx.font = '900 32px system-ui, -apple-system, sans-serif';
+        const priceWidth = ctx.measureText(priceText).width;
+
+        // Largura real disponível para o nome sem encostar no preço
+        const maxLabelWidth = rightX - leftX - priceWidth - 32;
+
+        ctx.font = '700 31px system-ui, -apple-system, sans-serif';
+        const star = item.featured ? '⭐ ' : '';
+        const label = `${item.emoji} ${star}${item.name}`;
+        const lines = wrapTextByWidth(ctx, label, maxLabelWidth);
+        const lineHeight = 38;
+        const itemBlockHeight = (lines.length - 1) * lineHeight;
+
+        if (cursorY + itemBlockHeight > maxY - 30) {
           hiddenCount += 1;
           continue;
         }
 
-        // Nome + emoji à esquerda
+        // Nome completo (em 1 ou mais linhas, sem cortar com "...")
         ctx.textAlign = 'left';
         ctx.fillStyle = '#0F172A';
-        ctx.font = '700 34px system-ui, -apple-system, sans-serif';
-        const star = item.featured ? '⭐ ' : '';
-        const label = `${item.emoji} ${star}${item.name}`;
-        const truncated = label.length > 30 ? `${label.slice(0, 29)}…` : label;
-        ctx.fillText(truncated, leftX, cursorY);
+        ctx.font = '700 31px system-ui, -apple-system, sans-serif';
+        lines.forEach((line, lineIdx) => {
+          ctx.fillText(line, leftX, cursorY + lineIdx * lineHeight);
+        });
 
-        // Preço à direita
+        // Preço alinhado à direita na primeira linha do item
         ctx.textAlign = 'right';
         ctx.fillStyle = '#0F766E';
-        ctx.font = '900 34px system-ui, -apple-system, sans-serif';
-        ctx.fillText(formatBRL(item.price), rightX, cursorY);
+        ctx.font = '900 32px system-ui, -apple-system, sans-serif';
+        ctx.fillText(priceText, rightX, cursorY);
+
+        const bottomY = cursorY + itemBlockHeight;
 
         // Linha divisória suave
         ctx.strokeStyle = '#E2E8F0';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(leftX, cursorY + 20);
-        ctx.lineTo(rightX, cursorY + 20);
+        ctx.moveTo(leftX, bottomY + 18);
+        ctx.lineTo(rightX, bottomY + 18);
         ctx.stroke();
 
-        cursorY += 66;
+        cursorY = bottomY + 62;
       }
 
       cursorY += 24;
